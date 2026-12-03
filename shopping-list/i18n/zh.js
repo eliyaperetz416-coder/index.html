@@ -11,7 +11,7 @@ export default {
   dark: '深色',
   light: '浅色',
   close: '关闭',
-  categories: { dairy: '乳制品', bakery: '面包', veg: '蔬菜', fruit: '水果', meat: '肉类', clean: '清洁用品', frozen: '冷冻食品', snacks: '零食', drinks: '饮料', baking: '烘焙', other: '其他' },
+  categories: { dairy: '乳制品', bakery: '面包', veg: '蔬菜', fruit: '水果', meat: '肉类水产', clean: '清洁用品', frozen: '冷冻食品', snacks: '零食', drinks: '饮料', baking: '烘焙调料', pantry: '粮油干货', care: '个人护理', other: '其他' },
   statsWeekTotal: '本周项目',
   statsTopCategory: '主要类别',
   statsChartTitle: '本周按类别',

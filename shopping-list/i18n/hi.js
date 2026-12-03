@@ -11,7 +11,7 @@ export default {
   dark: 'डार्क',
   light: 'लाइट',
   close: 'बंद करें',
-  categories: { dairy: 'डेयरी', bakery: 'बेकरी', veg: 'सब्ज़ियाँ', fruit: 'फल', meat: 'मांस', clean: 'सफाई', frozen: 'फ्रोज़न', snacks: 'नाश्ता', drinks: 'पेय', baking: 'बेकिंग', other: 'अन्य' },
+  categories: { dairy: 'डेयरी', bakery: 'बेकरी', veg: 'सब्ज़ियाँ', fruit: 'फल', meat: 'मांस और मछली', clean: 'सफाई', frozen: 'फ्रोज़न', snacks: 'नाश्ता', drinks: 'पेय', baking: 'बेकिंग और मसाले', pantry: 'किराना', care: 'निजी देखभाल', other: 'अन्य' },
   statsWeekTotal: 'इस सप्ताह के आइटम',
   statsTopCategory: 'शीर्ष श्रेणी',
   statsChartTitle: 'इस सप्ताह श्रेणी अनुसार',

@@ -11,7 +11,7 @@ export default {
   dark: 'Тёмная',
   light: 'Светлая',
   close: 'Закрыть',
-  categories: { dairy: 'Молочное', bakery: 'Выпечка', veg: 'Овощи', fruit: 'Фрукты', meat: 'Мясо', clean: 'Чистящие', frozen: 'Заморозка', snacks: 'Снеки', drinks: 'Напитки', baking: 'Выпечка и специи', other: 'Другое' },
+  categories: { dairy: 'Молочное', bakery: 'Выпечка', veg: 'Овощи', fruit: 'Фрукты', meat: 'Мясо и рыба', clean: 'Чистящие', frozen: 'Заморозка', snacks: 'Снеки', drinks: 'Напитки', baking: 'Выпечка и специи', pantry: 'Бакалея', care: 'Гигиена', other: 'Другое' },
   statsWeekTotal: 'Товаров на этой неделе',
   statsTopCategory: 'Топ категория',
   statsChartTitle: 'По категориям на этой неделе',

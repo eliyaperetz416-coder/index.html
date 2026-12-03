@@ -11,7 +11,7 @@ export default {
   dark: 'Dark',
   light: 'Light',
   close: 'Close',
-  categories: { dairy: 'Dairy', bakery: 'Bakery', veg: 'Vegetables', fruit: 'Fruit', meat: 'Meat', clean: 'Cleaning', frozen: 'Frozen', snacks: 'Snacks', drinks: 'Drinks', baking: 'Baking', other: 'Other' },
+  categories: { dairy: 'Dairy', bakery: 'Bakery', veg: 'Vegetables', fruit: 'Fruit', meat: 'Meat & fish', clean: 'Cleaning', frozen: 'Frozen', snacks: 'Snacks', drinks: 'Drinks', baking: 'Baking & spices', pantry: 'Pantry', care: 'Personal care', other: 'Other' },
   statsWeekTotal: 'Items this week',
   statsTopCategory: 'Top category',
   statsChartTitle: 'By category this week',

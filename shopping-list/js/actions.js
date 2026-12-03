@@ -2,6 +2,7 @@
 import { state } from './state.js';
 import { $ } from './util.js';
 import { guessCategoryKey, safeCategoryKey } from './category.js';
+import { rememberedCategory } from './learned.js';
 import { newId } from './ids.js';
 import { addItemDoc, addItemDocs, setBought, deleteItemDoc, deleteItemsDoc } from './sync.js';
 import { render } from './render.js';
@@ -11,14 +12,22 @@ import { showToast } from './ui.js';
 import { t } from './i18n.js';
 import { celebrate } from './celebrate.js';
 
+// Which department a new item goes to: the one this phone's user chose by hand for the
+// same name before; else the guess from the name; else (for a name the guesser does
+// not know) the department it had when it was bought before (`pastCatKey`).
+export function departmentFor(name, pastCatKey) {
+  const chosen = rememberedCategory(name);
+  if (chosen) return chosen;
+  const guess = guessCategoryKey(name, state.lang);
+  return guess === 'other' && pastCatKey ? safeCategoryKey(pastCatKey) : guess;
+}
+
 // Each action writes one item document; the list re-renders from the live listener
 // (immediately, from the local cache — also offline).
-// `catKey` comes from an autocomplete suggestion (the category used the last time);
-// without one the category is guessed from the name.
-export function addItem(name, catKey) {
+// `pastCatKey` comes from an autocomplete suggestion (the category of the last purchase).
+export function addItem(name, pastCatKey) {
   if (!name.trim() || !state.activeListId) return;
-  const key = catKey && catKey !== 'other' ? safeCategoryKey(catKey) : guessCategoryKey(name, state.lang);
-  addItemDoc({ id: newId(), name: name.trim(), catKey: key });
+  addItemDoc({ id: newId(), name: name.trim(), catKey: departmentFor(name, pastCatKey) });
 }
 
 export function toggleBought(id) {
@@ -48,7 +57,7 @@ export function addPastedList(text) {
   const names = parsePastedList(text, waiting);
   if (!names) return false; // a single line: let the box take it as usual
   const created = names.length
-    ? addItemDocs(names.map((name) => ({ name, catKey: guessCategoryKey(name, state.lang) })))
+    ? addItemDocs(names.map((name) => ({ name, catKey: departmentFor(name) })))
     : [];
   showToast(t().templateAddedFn(created.length), created.length ? {
     actionLabel: t().undoLabel,

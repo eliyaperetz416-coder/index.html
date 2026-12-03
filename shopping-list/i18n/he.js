@@ -11,7 +11,7 @@ export default {
   dark: 'כהה',
   light: 'בהיר',
   close: 'סגור',
-  categories: { dairy: 'חלבי', bakery: 'מאפים', veg: 'ירקות', fruit: 'פירות', meat: 'בשר', clean: 'ניקיון', frozen: 'קפוא', snacks: 'חטיפים', drinks: 'משקאות', baking: 'אפייה', other: 'שונות' },
+  categories: { dairy: 'חלבי', bakery: 'מאפים', veg: 'ירקות', fruit: 'פירות', meat: 'בשר ודגים', clean: 'ניקיון', frozen: 'קפוא', snacks: 'חטיפים', drinks: 'משקאות', baking: 'אפייה ותבלינים', pantry: 'מזווה', care: 'טואלטיקה ופארם', other: 'שונות' },
   statsWeekTotal: 'פריטים השבוע',
   statsTopCategory: 'קטגוריה מובילה',
   statsChartTitle: 'לפי קטגוריה השבוע',

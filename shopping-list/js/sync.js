@@ -9,6 +9,7 @@ import { t } from './i18n.js';
 import { $ } from './util.js';
 import { showToast, messageFor } from './ui.js';
 import { render, updateHeaderForList } from './render.js';
+import { recategorizeOnce } from './recategorize.js';
 import { renderStats } from './stats.js';
 import { generateJoinCode, normalizeJoinCode, isValidJoinCode } from './codes.js';
 import { readTemplate } from './templates.js';
@@ -67,6 +68,15 @@ export function setBought(item, bought) {
 export function updateItemDoc(itemId, changes) {
   const fields = Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v === REMOVE ? FB().deleteField() : v]));
   if (Object.keys(fields).length) write(FB().updateDoc(itemRef(state.activeListId, itemId), fields));
+}
+
+// Moves several items to other departments at once (the one-time re-sort).
+export async function setItemsCategory(listId, changes) {
+  for (let i = 0; i < changes.length; i += 450) {
+    const batch = FB().writeBatch(FB().db);
+    for (const { id, catKey } of changes.slice(i, i + 450)) batch.update(itemRef(listId, id), { catKey });
+    await batch.commit();
+  }
 }
 
 export function deleteItemDoc(itemId) {
@@ -197,11 +207,20 @@ function subscribeToActiveList() {
   const listId = state.activeListId;
   subscribedListId = listId;
 
+  // Once the list is on the current data model, put items from older versions into the
+  // right departments (once per list on this phone), using the server's copy of them.
+  const sortOnce = () => recategorizeOnce(listId, async () => {
+    if (state.activeListId !== listId) return null;
+    const snap = await FB().getDocs(FB().collection(FB().db, 'lists', listId, 'items'));
+    return snap.metadata.fromCache ? null : snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  }, setItemsCategory);
+
   activeUnsubs.push(FB().onSnapshot(listRef(listId), (snap) => {
     if (!snap.exists()) return;
     const data = snap.data();
     updateHeaderForList(data.name);
     if ((data.schemaVersion ?? 1) !== SCHEMA_VERSION) migrateList(listId, data);
+    if ((data.schemaVersion ?? 1) === SCHEMA_VERSION && state.items.length) sortOnce();
   }, (err) => onListError(listId, err)));
 
   activeUnsubs.push(FB().onSnapshot(FB().collection(FB().db, 'lists', listId, 'items'), (snap) => {
@@ -209,6 +228,8 @@ function subscribeToActiveList() {
     cleanupStaleBoughtItems();
     render();
     renderStats();
+    const list = state.lists.find((l) => l.id === listId);
+    if (state.items.length && (list?.schemaVersion ?? 1) === SCHEMA_VERSION) sortOnce();
   }, (err) => onListError(listId, err)));
 
   activeUnsubs.push(FB().onSnapshot(FB().collection(FB().db, 'lists', listId, 'templates'), (snap) => {

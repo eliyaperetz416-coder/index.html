@@ -11,7 +11,7 @@ export default {
   dark: 'Oscuro',
   light: 'Claro',
   close: 'Cerrar',
-  categories: { dairy: 'Lácteos', bakery: 'Panadería', veg: 'Verduras', fruit: 'Fruta', meat: 'Carne', clean: 'Limpieza', frozen: 'Congelados', snacks: 'Snacks', drinks: 'Bebidas', baking: 'Repostería', other: 'Otros' },
+  categories: { dairy: 'Lácteos', bakery: 'Panadería', veg: 'Verduras', fruit: 'Fruta', meat: 'Carne y pescado', clean: 'Limpieza', frozen: 'Congelados', snacks: 'Snacks', drinks: 'Bebidas', baking: 'Repostería y especias', pantry: 'Despensa', care: 'Cuidado personal', other: 'Otros' },
   statsWeekTotal: 'Artículos esta semana',
   statsTopCategory: 'Categoría principal',
   statsChartTitle: 'Por categoría esta semana',

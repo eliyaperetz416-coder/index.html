@@ -11,7 +11,7 @@ export default {
   dark: 'داكن',
   light: 'فاتح',
   close: 'إغلاق',
-  categories: { dairy: 'ألبان', bakery: 'مخبوزات', veg: 'خضروات', fruit: 'فواكه', meat: 'لحوم', clean: 'تنظيف', frozen: 'مجمدات', snacks: 'وجبات خفيفة', drinks: 'مشروبات', baking: 'خبز وطهي', other: 'أخرى' },
+  categories: { dairy: 'ألبان', bakery: 'مخبوزات', veg: 'خضروات', fruit: 'فواكه', meat: 'لحوم وأسماك', clean: 'تنظيف', frozen: 'مجمدات', snacks: 'وجبات خفيفة', drinks: 'مشروبات', baking: 'خبز وبهارات', pantry: 'المؤن', care: 'العناية الشخصية', other: 'أخرى' },
   statsWeekTotal: 'عناصر هذا الأسبوع',
   statsTopCategory: 'الفئة الأكثر',
   statsChartTitle: 'حسب الفئة هذا الأسبوع',

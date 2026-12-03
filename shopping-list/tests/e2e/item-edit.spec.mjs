@@ -19,7 +19,7 @@ test('quantity, note and category can be edited, and show under the name', async
   await expect(page.locator('#itemEditOverlay')).not.toHaveClass(/show/);
   await expect(row.locator('.item-sub')).toHaveText('2 חבילות · בלי גלוטן');
   await expect(row.locator('.item-qty')).toHaveText('2 חבילות');
-  await expect(groupNameOf(page, 'פסטה')).toHaveText('אפייה');
+  await expect(groupNameOf(page, 'פסטה')).toHaveText('אפייה ותבלינים');
   await expect(row.locator('.urgent-tag')).toHaveText('דחוף');
   await expect.poll(async () => (await serverItems(id))[0]).toMatchObject({ name: 'פסטה', quantity: '2 חבילות', note: 'בלי גלוטן', catKey: 'baking', urgency: 'high' });
 });

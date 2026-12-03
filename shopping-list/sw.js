@@ -5,7 +5,7 @@
 // checks they match and that every app file is listed below). The new worker downloads
 // the new files and waits; the app then shows "a new version is ready" with an install
 // button, which tells the waiting worker to take over.
-const VERSION = '2026.12.03-2';
+const VERSION = '2026.12.03-3';
 const CACHE = `shopping-list-${VERSION}`;
 
 const APP_FILES = [
@@ -23,6 +23,7 @@ const APP_FILES = [
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
   'i18n/he.js',
+  'js/words/he.js',
   'js/account.js',
   'js/actions.js',
   'js/app.js',
@@ -43,10 +44,13 @@ const APP_FILES = [
   'js/ids.js',
   'js/item-edit.js',
   'js/keep-awake.js',
+  'js/learned.js',
   'js/list-manage.js',
   'js/lists-ui.js',
   'js/model.js',
   'js/pwa.js',
+  'js/recategorize-legacy.js',
+  'js/recategorize.js',
   'js/render.js',
   'js/settings.js',
   'js/state.js',
@@ -95,8 +99,8 @@ self.addEventListener('fetch', (event) => {
   }
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
-      // Other languages and fonts are kept once they were used.
-      if (res.ok && /\/(i18n|fonts)\//.test(url.pathname)) {
+      // Other languages (texts and department words) and fonts are kept once used.
+      if (res.ok && /\/(i18n|fonts|words)\//.test(url.pathname)) {
         const copy = res.clone();
         caches.open(CACHE).then((cache) => cache.put(req, copy));
       }

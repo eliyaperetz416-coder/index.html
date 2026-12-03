@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './_load-words.mjs';
 import { guessCategoryKey, CATEGORY_KEYWORDS, normalizeText } from '../../js/category.js';
 
 // [language, input, expected category]. Cases marked "was wrong" were
@@ -21,9 +22,9 @@ const CASES = [
   ['en', 'brown sugar', 'baking'],
   ['en', 'cookies', 'snacks'],         // listed in two categories before
   ['en', 'corn', 'veg'],
-  ['en', 'cornflakes', 'other'],       // was wrong: "corn"
+  ['en', 'cornflakes', 'pantry'],      // was wrong: "corn" (veg)
   ['en', 'orange juice', 'drinks'],
-  ['en', 'tomato paste', 'baking'],
+  ['en', 'tomato paste', 'pantry'],
   ['en', 'olive oil', 'baking'],
   ['en', 'toilet paper', 'clean'],
   ['en', 'pepperoni', 'meat'],         // was wrong: "pepper" (veg)
@@ -36,7 +37,7 @@ const CASES = [
   // Spanish
   ['es', 'fresas', 'fruit'],
   ['es', 'carne de res', 'meat'],
-  ['es', 'salsa', 'other'],            // was wrong: "sal"
+  ['es', 'salsa', 'pantry'],            // was wrong: "sal"
   ['es', 'sal', 'baking'],
   ['es', 'pan integral', 'bakery'],
   ['es', 'panela', 'other'],           // was wrong: "pan"
@@ -49,7 +50,7 @@ const CASES = [
   ['es', 'papas fritas', 'snacks'],
   // German
   ['de', 'Seife', 'clean'],            // was wrong: "ei"
-  ['de', 'Heidelbeeren', 'other'],     // was wrong: "ei"
+  ['de', 'Heidelbeeren', 'fruit'],     // was wrong: "ei" (eggs)
   ['de', 'Weizenmehl', 'baking'],      // was wrong: "ei"
   ['de', 'Eier', 'dairy'],
   ['de', '2 Eier', 'dairy'],
@@ -125,13 +126,29 @@ const CASES = [
   ['he', 'תפוח אדמה', 'veg'],
   ['he', 'תפוחי אדמה', 'veg'],
   ['he', 'מלחיה', 'other'],            // was wrong: "מלח"
-  ['he', 'שמן זית', 'baking'],
+  ['he', 'שמן זית', 'pantry'],
   ['he', 'פלפל', 'veg'],
   ['he', 'פלפל שחור', 'baking'],
   ['he', 'נייר טואלט', 'clean'],
   ['he', 'הלחם', 'bakery'],
   ['he', 'עגבניות', 'veg'],
   ['he', 'מלפפונים', 'veg'],
+  // Final letters: the plural uses the regular letter.
+  ['he', 'לימונים', 'fruit'],
+  ['he', 'אפרסקים', 'fruit'],
+  // "Frozen" anywhere moves food to the freezer.
+  ['he', 'גזר קפוא', 'frozen'],
+  ['en', 'frozen peas', 'frozen'],
+  ['es', 'fresas congeladas', 'frozen'],
+  ['zh', '冷冻鸡胸肉', 'frozen'],
+  // The main noun decides; what follows "with" only describes.
+  ['en', 'blueberry muffins', 'bakery'],
+  ['de', 'Joghurt mit Erdbeeren', 'dairy'],
+  ['ru', 'йогурт с клубникой', 'dairy'],
+  ['ru', 'кондиционер для белья', 'clean'],
+  // New departments.
+  ['he', 'פסטה', 'pantry'],
+  ['he', 'שמפו', 'care'],
 ];
 
 for (const [lang, input, expected] of CASES) {

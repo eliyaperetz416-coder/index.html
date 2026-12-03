@@ -33,6 +33,7 @@
   --overlay: rgba(29, 42, 31, .45);
   --c-dairy: #2f6fb8; --c-bakery: #a8701f; --c-veg: #2e8b3e; --c-fruit: #c9442e; --c-meat: #a5502e;
   --c-frozen: #2a86c2; --c-snacks: #8a4b2a; --c-drinks: #1f7fae; --c-baking: #8a6a2f; --c-clean: #6b52c4; --c-other: #4e7d55;
+  --c-pantry: #7d6a12; --c-care: #b8357f;
   color-scheme: light;
 }
 
@@ -53,6 +54,7 @@ html[data-theme="dark"] {
   --shadow: 0 1px 0 rgba(0, 0, 0, .35);
   --c-dairy: #7fb2ec; --c-bakery: #e3b066; --c-veg: #74cf86; --c-fruit: #ff8f78; --c-meat: #e59a74;
   --c-frozen: #7cc4f0; --c-snacks: #d9a37e; --c-drinks: #6cc2ea; --c-baking: #d8bd85; --c-clean: #b6a4f2; --c-other: #94c79c;
+  --c-pantry: #d6c66e; --c-care: #f39cca;
   color-scheme: dark;
 }
 

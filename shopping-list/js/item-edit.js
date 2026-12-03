@@ -3,7 +3,8 @@ import { state } from './state.js';
 import { $ } from './util.js';
 import { t } from './i18n.js';
 import { escapeHtml } from './html.js';
-import { CATEGORY_COLORS, safeCategoryKey } from './category.js';
+import { CATEGORY_ORDER, safeCategoryKey } from './category.js';
+import { rememberCategory } from './learned.js';
 import { itemChanges, isUrgent } from './model.js';
 import { updateItemDoc, deleteItemDoc } from './sync.js';
 import { showUndoDelete } from './undo.js';
@@ -26,7 +27,7 @@ export function applyItemEditLanguage() {
   $('editDeleteBtn').textContent = dict.deleteLabel;
   const select = $('editCategory');
   const current = select.value;
-  select.innerHTML = Object.keys(CATEGORY_COLORS).map((key) => `<option value="${key}">${escapeHtml(dict.categories[key])}</option>`).join('');
+  select.innerHTML = CATEGORY_ORDER.map((key) => `<option value="${key}">${escapeHtml(dict.categories[key])}</option>`).join('');
   if (current) select.value = current;
 }
 
@@ -63,6 +64,8 @@ export function initItemEdit() {
       // or "needed" level stays as it was.
       const urgent = $('editUrgent').checked;
       const urgency = urgent ? 'high' : (isUrgent(item) ? 'none' : undefined);
+      const catKey = $('editCategory').value;
+      if (catKey !== safeCategoryKey(item.catKey)) rememberCategory($('editName').value || item.name, catKey);
       updateItemDoc(item.id, itemChanges(item, {
         name: $('editName').value, quantity: $('editQuantity').value, note: $('editNote').value,
         catKey: $('editCategory').value, urgency,

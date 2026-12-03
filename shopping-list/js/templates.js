@@ -26,7 +26,7 @@ const BASICS_NAME = {
   ru: 'Базовый набор', pt: 'Básicos', zh: '基础款', hi: 'बुनियादी',
 };
 
-const SHABBAT_HE = [['חלה', 'bakery'], ['יין', 'drinks'], ['מיץ ענבים', 'drinks'], ['נרות שבת', 'other'], ['עוף', 'meat'], ['תפוחי אדמה', 'veg'], ['ירקות לסלט', 'veg'], ['פירות', 'fruit'], ['עוגה', 'bakery'], ['חומוס', 'other']];
+const SHABBAT_HE = [['חלה', 'bakery'], ['יין', 'drinks'], ['מיץ ענבים', 'drinks'], ['נרות שבת', 'other'], ['עוף', 'meat'], ['תפוחי אדמה', 'veg'], ['ירקות לסלט', 'veg'], ['פירות', 'fruit'], ['עוגה', 'bakery'], ['חומוס', 'dairy']];
 
 const toItems = (pairs) => pairs.map(([name, catKey]) => ({ name, catKey }));
 

@@ -29,6 +29,8 @@ ten languages.
 | `js/stats-calc.js` | The numbers of the stats screen (week / month, most bought) |
 | `js/render.js`, `js/stats.js` | Drawing the list (by aisle), the "what we bought" sheet and suggestions |
 | `js/settings.js`, `js/lists-ui.js`, `js/auth.js` | The other screens and sign-in |
+| `js/words/<lang>.js` | Department words per language (Hebrew bundled, the rest loaded with their language). Check accuracy with `node tests/category-check.mjs he` against `tests/unit/category-corpus/` |
+| `js/learned.js`, `js/recategorize.js`, `js/recategorize-legacy.js` | Remembers a department picked by hand (this phone only); one-time re-sort of items an older version had guessed, leaving hand-moved ones alone |
 | `js/category.js`, `js/errors.js`, `js/ids.js`, `js/codes.js`, `js/html.js` | Pure logic, unit tested |
 | `js/firebase.js` | Firebase init, exposed as `window.FB`; loaded on demand |
 | `i18n/<lang>.js` | One dictionary per language; Hebrew is bundled, the rest load when chosen |

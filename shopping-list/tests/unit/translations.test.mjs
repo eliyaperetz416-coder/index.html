@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import './_load-words.mjs';
 import { CATEGORY_KEYWORDS } from '../../js/category.js';
 
 const root = new URL('../../', import.meta.url);
