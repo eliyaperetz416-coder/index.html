@@ -1,6 +1,6 @@
 // Every list member can write any text into the shared list document. Those values must
 // never be able to run script or make the page load things from elsewhere.
-import { test, expect, resetEmulators, patchListDoc, createFirstList, putItems, putHistory } from './fixtures.mjs';
+import { openStats, closeStats, test, expect, resetEmulators, patchListDoc, createFirstList, putItems, putHistory } from './fixtures.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
 test.beforeEach(async () => { await resetEmulators(); });
@@ -29,15 +29,17 @@ test('malicious values written by another member are shown as plain text, never 
   await expect(page.locator('.item-name').first()).toHaveText(evilName);
   // Fire mouse events at everything so any injected inline handler would run.
   await page.$$eval('#list *', (els) => els.forEach((el) => el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))));
-  await page.click('#navStatsBtn');
   await page.$$eval('#suggestionsList *', (els) => els.forEach((el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }))));
-  await page.click('#navListBtn');
+  await openStats(page);
+  await page.$$eval('#statsOverlay *', (els) => els.forEach((el) => el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))));
+  await closeStats(page);
   await page.click('#listPickerBtn');
   await page.waitForTimeout(500);
 
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
-  expect(await page.locator('#appRoot img, #listPickerOverlay img').count()).toBe(0);
+  expect(await page.locator('#appRoot img:not(.login-logo), #listPickerOverlay img').count()).toBe(0);
   expect(outside).toEqual([]);
   // The unknown category shows as "other" with the normal colour, not the stored text.
-  await expect(page.locator('.item').first().locator('.item-cat')).toHaveText('שונות 🛍️');
+  await expect(page.locator('.cat-header-name').first()).toHaveText('שונות');
+  await expect(page.locator('#appRoot img:not(.login-logo), #statsOverlay img')).toHaveCount(0);
 });

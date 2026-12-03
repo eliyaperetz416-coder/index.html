@@ -2,6 +2,41 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json", "firestore.rules", "firestore.rules.original", "*.log",
+      "**/.*", "**/node_modules/**", "tests/**", "test-results/**",
+      "package.json", "package-lock.json", "*.md", "fonts/OFL.txt"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+          { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+          { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; frame-src https://shopping-list-app-2fa25.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" }
+        ]
+      },
+      {
+        "source": "/@(sw.js|index.html|privacy.html|accessibility.html|manifest.json)",
+        "headers": [ { "key": "Cache-Control", "value": "no-cache" } ]
+      },
+      {
+        "source": "/",
+        "headers": [ { "key": "Cache-Control", "value": "no-cache" } ]
+      },
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [ { "key": "Cache-Control", "value": "no-cache" } ]
+      },
+      {
+        "source": "**/*.@(woff2|png|svg)",
+        "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800" } ]
+      }
+    ]
+  },
   "emulators": {
     "auth": { "port": 9099, "host": "127.0.0.1" },
     "firestore": { "port": 8080, "host": "127.0.0.1" },

@@ -1,4 +1,5 @@
-// Stats screen (weekly purchase patterns) and smart suggestions, both computed
+// The "what we bought" sheet (weekly / monthly purchase patterns) and the quick-add
+// suggestions on the list, both computed
 // locally from purchaseHistory.
 import { state } from './state.js';
 import { t } from './i18n.js';
@@ -35,15 +36,15 @@ export function renderStats() {
   // Comparison with the period before
   const compareBox = $('statsCompareBox');
   if (stats.previousTotal === 0 && stats.total === 0) {
-    compareBox.innerHTML = `<span>📊</span><span>${t().statsNoDataYet}</span>`;
+    compareBox.innerHTML = `<span>${t().statsNoDataYet}</span>`;
   } else if (stats.previousTotal === 0) {
-    compareBox.innerHTML = `<span>🆕</span><span>${texts.first}</span>`;
+    compareBox.innerHTML = `<span>${texts.first}</span>`;
   } else if (stats.diff > 0) {
-    compareBox.innerHTML = `<span>📈</span><span>${texts.more(stats.diff)}</span>`;
+    compareBox.innerHTML = `<span>${texts.more(stats.diff)}</span>`;
   } else if (stats.diff < 0) {
-    compareBox.innerHTML = `<span>📉</span><span>${texts.less(-stats.diff)}</span>`;
+    compareBox.innerHTML = `<span>${texts.less(-stats.diff)}</span>`;
   } else {
-    compareBox.innerHTML = `<span>➖</span><span>${texts.same}</span>`;
+    compareBox.innerHTML = `<span>${texts.same}</span>`;
   }
 
   // Bars by category
@@ -133,12 +134,9 @@ function renderSuggestions() {
   const listEl = $('suggestionsList');
   const habits = detectHabits();
 
-  if (habits.length === 0) {
-    card.style.display = 'none';
-    return;
-  }
+  card.hidden = habits.length === 0;
+  if (habits.length === 0) return;
 
-  card.style.display = 'block';
   listEl.innerHTML = habits.map(habit => {
     // Skip suggesting something already sitting in the active list, unbought
     const alreadyInList = state.items.some(i => !i.bought && typeof i.name === 'string' && i.name.trim().toLowerCase() === habit.name.trim().toLowerCase());

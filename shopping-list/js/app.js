@@ -3,13 +3,13 @@ import { state } from './state.js';
 import { loadLanguage } from './i18n.js';
 import { render } from './render.js';
 import { initStats, renderStats } from './stats.js';
-import { initNav } from './nav.js';
 import { initItemActions, addItem, toggleBought, deleteItem } from './actions.js';
 import { initAutocomplete } from './autocomplete.js';
 import { initItemEdit } from './item-edit.js';
 import { initToast } from './ui.js';
 import { initSwipe } from './swipe.js';
-import { initShopping } from './shopping.js';
+import { initKeepAwake } from './keep-awake.js';
+import { initPwa } from './pwa.js';
 import { initListManage, captureInvite } from './list-manage.js';
 import { initTemplatesUi } from './templates-ui.js';
 import { initSettings, applyTheme, applyLanguage } from './settings.js';
@@ -19,6 +19,8 @@ import { cleanupStaleBoughtItems } from './sync.js';
 import { initConnection } from './connection.js';
 
 async function main() {
+  // First, so that even if something below fails, a fixed version can still arrive.
+  initPwa();
   captureInvite(); // ?join=CODE in the address: remember it, then clean the address
   // A language we cannot load (unknown value in storage, or offline) falls back to Hebrew.
   if (!(await loadLanguage(state.lang))) state.lang = 'he';
@@ -28,10 +30,9 @@ async function main() {
   initAutocomplete(addItem);
   initItemEdit();
   initToast();
-  initShopping();
+  initKeepAwake();
   initSwipe({ onTick: toggleBought, onDelete: deleteItem });
   initStats(addItem);
-  initNav();
   initListUi();
   initListManage();
   initTemplatesUi();
@@ -50,15 +51,6 @@ async function main() {
     const removed = cleanupStaleBoughtItems();
     if (removed) { render(); renderStats(); }
   }, 5 * 60 * 1000); // every 5 minutes
-
-  // Register the service worker so the app can be installed to the home
-  // screen and load reliably even on a flaky connection.
-  if ('serviceWorker' in navigator) {
-    const register = () => navigator.serviceWorker.register('sw.js')
-      .catch(err => console.error('Service worker registration failed:', err));
-    if (document.readyState === 'complete') register();
-    else window.addEventListener('load', register);
-  }
 }
 
 main();

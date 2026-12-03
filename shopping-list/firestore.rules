@@ -183,7 +183,9 @@ service cloud.firestore {
       }
 
       match /joins/{uid} {
-        allow delete: if signedIn() && get(listPath(listId)).data.ownerUid == me(); // when the owner deletes the list
+        // The owner removes them all when deleting the list; anyone may remove their own
+        // (when deleting their account).
+        allow delete: if signedIn() && (uid == me() || get(listPath(listId)).data.ownerUid == me());
         allow read: if signedIn() && (uid == me() || me() in get(listPath(listId)).data.members);
         allow create, update: if signedIn()
           && uid == me()

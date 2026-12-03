@@ -1,15 +1,14 @@
-// The "edit item" sheet: name, quantity, note, category and urgency of one item.
+// The "edit item" sheet: name, quantity, note, category and the "urgent" switch of one item.
 import { state } from './state.js';
 import { $ } from './util.js';
 import { t } from './i18n.js';
 import { escapeHtml } from './html.js';
 import { CATEGORY_COLORS, safeCategoryKey } from './category.js';
-import { URGENCIES, itemChanges } from './model.js';
+import { itemChanges, isUrgent } from './model.js';
 import { updateItemDoc, deleteItemDoc } from './sync.js';
 import { showUndoDelete } from './undo.js';
 
 let editingId = null;
-let urgency = 'none';
 
 export function applyItemEditLanguage() {
   const dict = t();
@@ -18,7 +17,8 @@ export function applyItemEditLanguage() {
   $('editQuantityLabel').textContent = dict.quantityLabel;
   $('editNoteLabel').textContent = dict.noteLabel;
   $('editCategoryLabel').textContent = dict.categoryLabel;
-  $('editUrgencyLabel').textContent = dict.urgencyLabel;
+  $('editUrgencyLabel').textContent = dict.urgentTag;
+  $('editUrgencyHint').textContent = dict.urgentHint;
   $('editQuantity').placeholder = dict.quantityPlaceholder;
   $('editNote').placeholder = dict.notePlaceholder;
   $('editSaveBtn').textContent = dict.saveLabel;
@@ -28,26 +28,17 @@ export function applyItemEditLanguage() {
   const current = select.value;
   select.innerHTML = Object.keys(CATEGORY_COLORS).map((key) => `<option value="${key}">${escapeHtml(dict.categories[key])}</option>`).join('');
   if (current) select.value = current;
-  renderUrgency();
-}
-
-function renderUrgency() {
-  const dict = t();
-  const labels = { none: dict.urgencyNone, ...dict.urgencyLabels };
-  $('editUrgency').innerHTML = ['none', ...URGENCIES].map((key) =>
-    `<button type="button" role="radio" aria-checked="${key === urgency}" data-urgency="${key}">${escapeHtml(labels[key])}</button>`).join('');
 }
 
 export function openItemEdit(itemId) {
   const item = state.items.find((i) => i.id === itemId);
   if (!item) return;
   editingId = itemId;
-  urgency = URGENCIES.includes(item.urgency) ? item.urgency : 'none';
   $('editName').value = item.name;
   $('editQuantity').value = item.quantity || '';
   $('editNote').value = item.note || '';
   $('editCategory').value = safeCategoryKey(item.catKey);
-  renderUrgency();
+  $('editUrgent').checked = isUrgent(item);
   $('itemEditOverlay').classList.add('show');
   $('editName').focus();
 }
@@ -65,16 +56,13 @@ export function initItemEdit() {
     if (main) openItemEdit(main.dataset.id);
   });
 
-  $('editUrgency').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-urgency]');
-    if (!btn) return;
-    urgency = btn.dataset.urgency;
-    renderUrgency();
-  });
-
   const save = () => {
     const item = state.items.find((i) => i.id === editingId);
     if (item) {
+      // Switched on: urgent. Switched off: cleared if it was urgent; an older "almost out"
+      // or "needed" level stays as it was.
+      const urgent = $('editUrgent').checked;
+      const urgency = urgent ? 'high' : (isUrgent(item) ? 'none' : undefined);
       updateItemDoc(item.id, itemChanges(item, {
         name: $('editName').value, quantity: $('editQuantity').value, note: $('editNote').value,
         catKey: $('editCategory').value, urgency,

@@ -11,7 +11,6 @@ import { addItemDocs, deleteItemsDoc, saveTemplateDoc, deleteTemplateDoc } from 
 
 export function applyTemplatesLanguage() {
   const dict = t();
-  $('templatesLabel').textContent = dict.templatesLabel;
   $('templatesTitle').textContent = dict.templatesTitle;
   $('saveTemplateLabel').textContent = dict.saveAsTemplateLabel;
   $('templateName').placeholder = dict.templateNamePlaceholder;

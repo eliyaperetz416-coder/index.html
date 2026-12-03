@@ -10,7 +10,7 @@ test('a brand-new user sees the welcome screen, not an empty list that swallows 
   await signInAs(page, 'u-new', 'new@example.com');
 
   await expect(page.locator('#welcomeScreen')).toBeVisible();
-  await expect(page.locator('#welcomeTitle')).toHaveText('ברוכים הבאים 👋');
+  await expect(page.locator('#welcomeTitle')).toHaveText('ברוכים הבאים');
   await expect(page.locator('#listScreen')).toBeHidden();
   await expect(page.locator('#itemInput')).toBeHidden();
   await expect(page.locator('.bottom-nav')).toBeHidden();

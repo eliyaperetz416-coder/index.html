@@ -3,9 +3,11 @@ import { state } from './state.js';
 import { $ } from './util.js';
 import { guessCategoryKey, safeCategoryKey } from './category.js';
 import { newId } from './ids.js';
-import { addItemDoc, setBought, setUrgencyDoc, deleteItemDoc, deleteItemsDoc } from './sync.js';
+import { addItemDoc, setBought, deleteItemDoc, deleteItemsDoc } from './sync.js';
 import { render } from './render.js';
 import { showUndoDelete, showUndoTick } from './undo.js';
+import { finishedShopping } from './model.js';
+import { celebrate } from './celebrate.js';
 
 // Each action writes one item document; the list re-renders from the live listener
 // (immediately, from the local cache — also offline).
@@ -20,8 +22,13 @@ export function addItem(name, catKey) {
 export function toggleBought(id) {
   const item = state.items.find(i => i.id === id);
   if (!item) return;
-  setBought(item, !item.bought);
-  showUndoTick(item, !item.bought);
+  const unboughtBefore = state.items.filter(i => !i.bought).length;
+  const nowBought = !item.bought;
+  if (nowBought) state.justTicked = id;
+  setBought(item, nowBought);
+  // The last tick still gets its undo (a slip of the thumb should not cost the item).
+  if (nowBought && finishedShopping(unboughtBefore, unboughtBefore - 1, state.items.length)) celebrate();
+  showUndoTick(item, nowBought);
 }
 
 export function deleteItem(id) {
@@ -29,10 +36,6 @@ export function deleteItem(id) {
   if (!item) return;
   deleteItemDoc(id);
   showUndoDelete([item]);
-}
-
-function setUrgency(id, urgency) {
-  setUrgencyDoc(id, urgency);
 }
 
 // "Clear what's bought": removes every ticked item (they come back with Undo).
@@ -47,15 +50,16 @@ export function initItemActions() {
   $('clearBoughtBtn').addEventListener('click', clearBought);
 
   const itemInput = $('itemInput');
-  const addBtn = $('addBtn');
   const listEl = $('list');
 
-  addBtn.addEventListener('click', () => {
+  const addTyped = () => {
     addItem(itemInput.value);
     itemInput.value = '';
     itemInput.dispatchEvent(new Event('input')); // closes the suggestions
     itemInput.focus();
-  });
+  };
+  $('addBtn').addEventListener('click', addTyped);
+  $('addBar').addEventListener('submit', (e) => e.preventDefault());
 
   listEl.addEventListener('click', (e) => {
     const catHeader = e.target.closest('.cat-header');
@@ -66,33 +70,8 @@ export function initItemActions() {
       return;
     }
     const checkboxBtn = e.target.closest('.checkbox');
-    const deleteBtn = e.target.closest('.delete-btn');
-    const urgencyBtn = e.target.closest('.urgency-btn');
-    const urgencyOption = e.target.closest('.urgency-option');
-
-    if (checkboxBtn) toggleBought(checkboxBtn.dataset.id);
-    if (deleteBtn) deleteItem(deleteBtn.dataset.id);
-
-    if (urgencyOption) {
-      // Handle the option click first (it's inside the button, so it would
-      // otherwise also trigger the toggle-open logic below)
-      setUrgency(urgencyOption.dataset.id, urgencyOption.dataset.urgency);
-      return;
-    }
-
-    if (urgencyBtn) {
-      const menu = urgencyBtn.closest('.urgency-wrap').querySelector('.urgency-menu');
-      const wasOpen = menu.classList.contains('show');
-      // Close any other open menu, then toggle this one
-      document.querySelectorAll('.urgency-menu.show').forEach(m => m.classList.remove('show'));
-      if (!wasOpen) menu.classList.add('show');
-    }
-  });
-
-  // Clicking anywhere outside an urgency menu closes it
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.urgency-btn')) {
-      document.querySelectorAll('.urgency-menu.show').forEach(m => m.classList.remove('show'));
-    }
+    if (checkboxBtn) { toggleBought(checkboxBtn.dataset.id); return; }
+    if (e.target.closest('#emptyAddBtn')) { itemInput.focus(); return; }
+    if (e.target.closest('#emptyTemplateBtn')) $('templatesBtn').click();
   });
 }

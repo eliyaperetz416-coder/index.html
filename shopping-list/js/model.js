@@ -150,3 +150,25 @@ export function groupByCategory(items) {
     return { catKey, items: [...todo, ...done], boughtCount: done.length, done: todo.length === 0 };
   });
 }
+
+// ============================================================
+// FEEL: the "urgent" switch, the end-of-shopping celebration, the theme
+// ============================================================
+// Older app versions had three levels; only the top one ("must have") counts as urgent.
+// The others stay stored as they are (and still sort a little higher).
+export function isUrgent(item) {
+  return item?.urgency === 'high';
+}
+
+// True for the tick that leaves nothing to buy on a list that still has items.
+export function finishedShopping(unboughtBefore, unboughtAfter, total) {
+  return unboughtBefore > 0 && unboughtAfter === 0 && total > 0;
+}
+
+export const THEMES = ['auto', 'light', 'dark'];
+
+// The theme to draw: the saved choice, or the phone's setting when it is "auto" (or unknown).
+export function resolveTheme(saved, phonePrefersDark) {
+  if (saved === 'light' || saved === 'dark') return saved;
+  return phonePrefersDark ? 'dark' : 'light';
+}

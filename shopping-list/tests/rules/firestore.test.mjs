@@ -153,7 +153,13 @@ test('join records: you write only your own, members can read them', async () =>
   await assertSucceeds(joinBatch(as(STRANGER), STRANGER, LIST, CODE));
   await assertSucceeds(getDoc(doc(as(OWNER), 'lists', LIST, 'joins', STRANGER)));
   await assertFails(getDoc(doc(as('nobody'), 'lists', LIST, 'joins', STRANGER)));
-  await assertFails(deleteDoc(doc(as(STRANGER), 'lists', LIST, 'joins', STRANGER)));
+  await assertFails(deleteDoc(doc(as(MEMBER), 'lists', LIST, 'joins', STRANGER)));
+  await assertFails(deleteDoc(doc(as('nobody'), 'lists', LIST, 'joins', STRANGER)));
+});
+
+test('deleting your account: you may remove your own join record, and only your own', async () => {
+  await assertSucceeds(joinBatch(as(STRANGER), STRANGER, LIST, CODE));
+  await assertSucceeds(deleteDoc(doc(as(STRANGER), 'lists', LIST, 'joins', STRANGER)));
 });
 
 test('someone who left can rejoin with the current code', async () => {
@@ -326,7 +332,7 @@ test('deleting a whole list: the owner clears its history and join records first
     await setDoc(doc(admin, 'lists', LIST, 'joins', MEMBER), { code: CODE, at: new Date() });
   });
   await assertFails(deleteDoc(bucketRef(as(MEMBER))));
-  await assertFails(deleteDoc(doc(as(MEMBER), 'lists', LIST, 'joins', MEMBER)));
+  await assertFails(deleteDoc(doc(as(STRANGER), 'lists', LIST, 'joins', MEMBER)));
   await assertSucceeds(deleteDoc(bucketRef(as(OWNER))));
   await assertSucceeds(deleteDoc(doc(as(OWNER), 'lists', LIST, 'joins', MEMBER)));
   const db = as(OWNER);

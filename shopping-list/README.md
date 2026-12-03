@@ -17,14 +17,17 @@ ten languages.
 | `js/connection.js` | The quiet "offline" notice |
 | `js/actions.js`, `js/undo.js` | Add / tick off / delete / clear bought, and the Undo toast |
 | `js/autocomplete.js`, `js/suggest.js` | The add box with suggestions from past purchases |
-| `js/item-edit.js` | The edit sheet (name, quantity, note, category, urgency) |
+| `js/item-edit.js` | The edit sheet (name, quantity, note, category, "urgent" switch) |
 | `js/swipe.js`, `js/gestures.js` | Swipe to tick / delete (logic is pure and tested) |
-| `js/shopping.js` | Shopping mode (grouped, big rows, screen kept awake) |
+| `js/keep-awake.js` | "Keep the screen on" (Settings) |
+| `js/icons.js`, `js/celebrate.js` | Category drawings and interface icons; the party when the last item is ticked |
+| `js/pwa.js`, `sw.js`, `manifest.json` | Install on the phone, offline copy, "a new version is ready" bar |
+| `js/account.js` | Deleting the account |
 | `js/list-manage.js`, `js/confirm.js` | List settings: rename, code, members, leave, delete; invitation link |
 | `js/templates.js`, `js/templates-ui.js` | Ready-made and saved templates |
 | `js/stats-calc.js` | The numbers of the stats screen (week / month, most bought) |
-| `js/render.js`, `js/stats.js` | Drawing the list, the stats screen and suggestions |
-| `js/settings.js`, `js/lists-ui.js`, `js/nav.js`, `js/auth.js` | The other screens and sign-in |
+| `js/render.js`, `js/stats.js` | Drawing the list (by aisle), the "what we bought" sheet and suggestions |
+| `js/settings.js`, `js/lists-ui.js`, `js/auth.js` | The other screens and sign-in |
 | `js/category.js`, `js/errors.js`, `js/ids.js`, `js/codes.js`, `js/html.js` | Pure logic, unit tested |
 | `js/firebase.js` | Firebase init, exposed as `window.FB`; loaded on demand |
 | `i18n/<lang>.js` | One dictionary per language; Hebrew is bundled, the rest load when chosen |
@@ -62,3 +65,12 @@ CDN requests are rerouted to a local bundle (see `tests/e2e/fixtures.mjs`).
 - `firestore.rules` enforces this; `firestore.rules.original` is what was live before.
 - Everything in a list document was written by some member, so the app escapes all of
   it before display and derives category names and colours from `catKey` only.
+
+## Releasing (project rule 12)
+
+1. Change the version in **both** `sw.js` (`VERSION`) and `js/pwa.js` (`APP_VERSION`), same value
+   (`YYYY.MM.DD-N`). `tests/unit/release.test.mjs` fails if they differ or a new file is not listed in `sw.js`.
+2. Run all three test suites (`tests/e2e/pwa.spec.mjs` checks that an old copy shows "a new version is ready").
+3. `firebase deploy --only hosting,firestore:rules` from this folder, only after eliya approves.
+
+Design decisions and colours: see `DESIGN.md`. Screenshots: `SHOTS=<folder> npm run test:e2e -- zz-shots`.

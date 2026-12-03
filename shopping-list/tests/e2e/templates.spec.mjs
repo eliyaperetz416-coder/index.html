@@ -18,7 +18,7 @@ test('ready-made templates: Hebrew has basics and Shabbat; adding puts the items
   await expect(page.locator('#templatesOverlay')).not.toHaveClass(/show/);
   await expect(page.locator('#toastText')).toHaveText('נוספו 10 פריטים');
   await expect(page.locator('.item')).toHaveCount(10);
-  await expect(page.locator('.item', { has: page.locator('.item-name', { hasText: /^חלה$/ }) }).locator('.item-cat')).toHaveText('מאפים 🍞');
+  await expect(page.locator('.cat-group', { has: page.locator('.item-name', { hasText: /^חלה$/ }) }).locator('.cat-header-name')).toHaveText('מאפים');
   await expect.poll(async () => (await serverItems(id)).length).toBe(10);
 });
 
@@ -64,7 +64,8 @@ test('save the current list as a template, reuse it later, delete it', async ({ 
   // empty the list, then bring everything back with the template
   await page.click('#clearBoughtBtn');
   await expect(page.locator('.item')).toHaveCount(1);
-  await page.locator('.item .delete-btn').click();
+  await page.locator('.item .item-main').click();
+  await page.click('#editDeleteBtn');
   await expect(page.locator('.item')).toHaveCount(0);
   await openTemplates(page);
   await page.locator('#savedTemplates [data-action="add"]').click();

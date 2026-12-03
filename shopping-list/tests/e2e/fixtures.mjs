@@ -140,3 +140,23 @@ export async function putHistory(listId, entries) {
 }
 
 export const currentUid = (page) => page.evaluate(() => window.FB.auth.currentUser.uid);
+
+// "What we bought" lives in a sheet opened from Settings.
+export async function openStats(page) {
+  await page.click('#settingsBtn');
+  await page.click('#openStatsBtn');
+  await expect(page.locator('#statsOverlay')).toHaveClass(/show/);
+}
+export async function closeStats(page) {
+  await page.click('#closeStatsBtn');
+  await expect(page.locator('#statsOverlay')).not.toHaveClass(/show/);
+}
+
+export async function openEditor(page, name) {
+  await page.locator('.item', { hasText: name }).locator('.item-main').click();
+  await expect(page.locator('#itemEditOverlay')).toHaveClass(/show/);
+}
+
+// The category heading an item sits under.
+export const groupNameOf = (page, name) =>
+  page.locator('.cat-group', { has: page.locator('.item-name', { hasText: name }) }).locator('.cat-header-name');

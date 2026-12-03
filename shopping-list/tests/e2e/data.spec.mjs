@@ -1,6 +1,7 @@
 // Step 4: one document per item, monthly history buckets, offline use, migration.
 import { devices } from '@playwright/test';
 import {
+  openStats,
   test, expect, resetEmulators, signInAs, routeFirebase, createFirstList, addItem, readListDoc,
   serverItems, serverHistory, adminSet, adminGet, adminList, currentUid,
 } from './fixtures.mjs';
@@ -100,7 +101,7 @@ test('an old list is migrated on first open: same items, history in monthly buck
 
   await expect(page.locator('#headerTitle')).toContainText('רשימה ישנה');
   await expect(page.locator('#list .item .item-name')).toHaveText(['חלב', 'ביצים', 'לחם']);
-  await expect(page.locator('.item', { hasText: 'חלב' }).locator('.urgency-square')).toHaveCount(1);
+  await expect(page.locator('.item', { hasText: 'חלב' }).locator('.urgent-tag')).toHaveText('דחוף');
 
   await expect.poll(async () => (await adminGet('lists/legacy')).schemaVersion).toBe(2);
   const list = await adminGet('lists/legacy');
@@ -113,7 +114,7 @@ test('an old list is migrated on first open: same items, history in monthly buck
   await page.locator('.item', { hasText: 'לחם' }).locator('.checkbox').click();
   await expect.poll(async () => (await serverHistory('legacy')).map((e) => e.name).sort()).toEqual(['גבינה', 'קפה']);
 
-  await page.click('#navStatsBtn');
+  await openStats(page);
   await expect(page.locator('#statsWeekTotalValue')).toHaveText('1');
 });
 

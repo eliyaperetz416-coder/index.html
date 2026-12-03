@@ -69,13 +69,17 @@ test('category names exist for every category (and "other") in every language', 
   for (const lang of LANGS) assert.deepEqual(Object.keys(T[lang].categories).sort(), cats, lang);
 });
 
-test('urgency labels cover high / medium / low in every language', () => {
-  for (const lang of LANGS) assert.deepEqual(Object.keys(T[lang].urgencyLabels).sort(), ['high', 'low', 'medium'], lang);
+test('"urgent" has a tag and a switch label in every language', () => {
+  for (const lang of LANGS) {
+    assert.ok(T[lang].urgentTag?.trim(), lang);
+    assert.ok(T[lang].urgentHint?.trim(), lang);
+  }
 });
 
 test('function-valued texts return text', () => {
   for (const lang of LANGS) {
-    assert.match(T[lang].statsFn(7, 3), /7/);
+    assert.match(T[lang].progressFn(3, 7), /3/);
+    assert.match(T[lang].versionFn('2026.12.03-1'), /2026\.12\.03-1/);
     assert.match(T[lang].statsMoreThanLastWeek(4), /4/);
     assert.match(T[lang].statsLessThanLastWeek(4), /4/);
   }

@@ -1,11 +1,6 @@
-import { test, expect, resetEmulators, createFirstList, addItem, serverItems, serverHistory, adminList } from './fixtures.mjs';
+import { test, expect, resetEmulators, createFirstList, addItem, serverItems, serverHistory, adminList, openEditor, groupNameOf } from './fixtures.mjs';
 
 test.beforeEach(async () => { await resetEmulators(); });
-
-async function openEditor(page, name) {
-  await page.locator('.item', { hasText: name }).locator('.item-main').click();
-  await expect(page.locator('#itemEditOverlay')).toHaveClass(/show/);
-}
 
 test('quantity, note and category can be edited, and show under the name', async ({ page }) => {
   const id = await createFirstList(page, 'עריכה');
@@ -17,16 +12,16 @@ test('quantity, note and category can be edited, and show under the name', async
   await page.fill('#editQuantity', '2 חבילות');
   await page.fill('#editNote', 'בלי גלוטן');
   await page.selectOption('#editCategory', 'baking');
-  await page.click('#editUrgency button[data-urgency="medium"]');
+  await page.click('label[for="editUrgent"]');
   await page.click('#editSaveBtn');
 
   const row = page.locator('.item', { hasText: 'פסטה' });
   await expect(page.locator('#itemEditOverlay')).not.toHaveClass(/show/);
   await expect(row.locator('.item-sub')).toHaveText('2 חבילות · בלי גלוטן');
   await expect(row.locator('.item-qty')).toHaveText('2 חבילות');
-  await expect(row.locator('.item-cat')).toHaveText('אפייה 🧂');
-  await expect(row.locator('.urgency-square')).toHaveCount(1);
-  await expect.poll(async () => (await serverItems(id))[0]).toMatchObject({ name: 'פסטה', quantity: '2 חבילות', note: 'בלי גלוטן', catKey: 'baking', urgency: 'medium' });
+  await expect(groupNameOf(page, 'פסטה')).toHaveText('אפייה');
+  await expect(row.locator('.urgent-tag')).toHaveText('דחוף');
+  await expect.poll(async () => (await serverItems(id))[0]).toMatchObject({ name: 'פסטה', quantity: '2 חבילות', note: 'בלי גלוטן', catKey: 'baking', urgency: 'high' });
 });
 
 test('emptying quantity, note and urgency removes them', async ({ page }) => {
@@ -34,13 +29,14 @@ test('emptying quantity, note and urgency removes them', async ({ page }) => {
   await addItem(page, 'אורז');
   await openEditor(page, 'אורז');
   await page.fill('#editQuantity', '1 ק״ג');
-  await page.click('#editUrgency button[data-urgency="high"]');
+  await page.click('label[for="editUrgent"]');
   await page.click('#editSaveBtn');
   await expect.poll(async () => (await serverItems(id))[0].quantity).toBe('1 ק״ג');
 
   await openEditor(page, 'אורז');
   await page.fill('#editQuantity', '   ');
-  await page.click('#editUrgency button[data-urgency="none"]');
+  await expect(page.locator('#editUrgent')).toBeChecked();
+  await page.click('label[for="editUrgent"]');
   await page.click('#editSaveBtn');
   await expect(page.locator('.item .item-sub')).toHaveCount(0);
   await expect.poll(async () => { const [i] = await serverItems(id); return 'quantity' in i || 'urgency' in i; }).toBe(false);
@@ -74,7 +70,7 @@ test('the sheet is in the chosen language', async ({ page }) => {
   await page.locator('.item .item-main').click();
   await expect(page.locator('#itemEditTitle')).toHaveText('Editar artículo');
   await expect(page.locator('#editQuantity')).toHaveAttribute('placeholder', 'p. ej. 2 paquetes');
-  await expect(page.locator('#editUrgency button').first()).toHaveText('Ninguna');
+  await expect(page.locator('#editUrgencyLabel')).toHaveText('Urgente');
 });
 
 // ---------- undo ----------
@@ -87,7 +83,8 @@ test('deleting shows an undo that brings the item back exactly as it was', async
   await expect(page.locator('.item-qty')).toHaveText('12');
   const [before] = await serverItems(id);
 
-  await page.locator('.item .delete-btn').click();
+  await openEditor(page, 'ביצים');
+  await page.click('#editDeleteBtn');
   await expect(page.locator('.item')).toHaveCount(0);
   await expect(page.locator('#toast')).toHaveClass(/show/);
   await expect(page.locator('#toastText')).toHaveText('הפריט נמחק');
@@ -130,7 +127,8 @@ test('ticking shows an undo that reverses the tick and its purchase; so does un-
 test('the undo message goes away by itself', async ({ page }) => {
   await createFirstList(page, 'זמן');
   await addItem(page, 'מים');
-  await page.locator('.item .delete-btn').click();
+  await openEditor(page, 'מים');
+  await page.click('#editDeleteBtn');
   await expect(page.locator('#toast')).toHaveClass(/show/);
   await expect(page.locator('#toast')).not.toHaveClass(/show/, { timeout: 9000 });
 });

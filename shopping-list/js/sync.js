@@ -63,10 +63,6 @@ export function setBought(item, bought) {
   write(batch.commit());
 }
 
-export function setUrgencyDoc(itemId, urgency) {
-  write(FB().updateDoc(itemRef(state.activeListId, itemId), { urgency }));
-}
-
 // `changes` comes from model.itemChanges: values to set, or REMOVE to delete the field.
 export function updateItemDoc(itemId, changes) {
   const fields = Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v === REMOVE ? FB().deleteField() : v]));
@@ -453,13 +449,16 @@ export function renameList(listId, rawName) {
 
 // Takes the current user out of the list's members. The list then drops out of "my
 // lists" by itself and the app moves on to another one (or the welcome screen).
+// Resolves to true once the server has it (false on failure, which is reported).
 export function leaveList(listId) {
   const uid = state.user.uid;
   stopActiveList();
-  FB().updateDoc(listRef(listId), { members: FB().arrayRemove(uid), [`memberNames.${uid}`]: FB().deleteField() })
+  return FB().updateDoc(listRef(listId), { members: FB().arrayRemove(uid), [`memberNames.${uid}`]: FB().deleteField() })
+    .then(() => true)
     .catch((err) => {
       reportWriteError(err);
       if (state.activeListId === listId) subscribeToActiveList();
+      return false;
     });
 }
 

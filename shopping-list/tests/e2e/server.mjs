@@ -5,15 +5,23 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = process.env.APP_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+
+// Test hook (pwa.spec.mjs): /__test/release?on=1 makes the server act as if a new
+// version had been published (sw.js and js/pwa.js carry a newer version number).
+let newRelease = false;
+const bump = (text) => text.replace(/'(\d{4}\.\d{2}\.\d{2}-\d+)'/, "'$1-next'");
 
 createServer(async (req, res) => {
-  let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/__test/release') { newRelease = url.searchParams.get('on') === '1'; res.writeHead(204).end(); return; }
+  let rel = decodeURIComponent(url.pathname);
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.join(root, rel);
   if (!file.startsWith(root) || rel.includes('/node_modules/') || rel.includes('/tests/')) { res.writeHead(404).end('not found'); return; }
   try {
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (newRelease && (rel === '/sw.js' || rel === '/js/pwa.js')) body = bump(body.toString('utf8'));
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
   } catch {
     res.writeHead(404).end('not found');

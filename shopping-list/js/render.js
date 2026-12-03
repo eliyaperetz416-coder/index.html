@@ -3,21 +3,11 @@ import { t } from './i18n.js';
 import { $ } from './util.js';
 import { escapeHtml } from './html.js';
 import { safeCategoryKey, categoryColor } from './category.js';
-import { compareItems, groupByCategory } from './model.js';
-
-// The three urgency levels a user can assign to an item (colors only — labels are translated)
-export const URGENCY_LEVELS = {
-  high: { color: '#ff6b6b' },   // red — urgent
-  medium: { color: '#ffd166' }, // yellow — moderate
-  low: { color: '#4ade80' },    // green — plenty left
-};
+import { groupByCategory, isUrgent } from './model.js';
+import { categoryIcon, uiIcon } from './icons.js';
 
 const listEl = $('list');
-const statsEl = $('stats');
-
-function urgencyColorOf(item) {
-  return typeof item.urgency === 'string' && Object.hasOwn(URGENCY_LEVELS, item.urgency) ? URGENCY_LEVELS[item.urgency].color : '';
-}
+const BOUGHT_GROUP = '_bought';
 
 // "2 packs · gluten-free" under the name (nothing when both are empty).
 function itemSubline(item) {
@@ -30,40 +20,68 @@ function itemSubline(item) {
 // Everything in `item` was written by some list member, so nothing is trusted:
 // text is escaped, and category name and colour are derived from the category key.
 function renderItemCard(item) {
-  const catKey = safeCategoryKey(item.catKey);
   const id = escapeHtml(item.id);
   const el = document.createElement('div');
-  el.className = 'item' + (item.bought ? ' bought' : '');
-  el.style.setProperty('--cat-color', categoryColor(catKey));
-  const urgencyColor = urgencyColorOf(item);
+  el.className = 'item' + (item.bought ? ' bought' : '') + (item.id === state.justTicked ? ' just-ticked' : '');
+  el.style.setProperty('--cat-color', categoryColor(item.catKey));
   el.innerHTML = `
-    <button class="checkbox" data-id="${id}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
-    </button>
+    <button class="checkbox" data-id="${id}" aria-pressed="${item.bought ? 'true' : 'false'}" aria-label="${escapeHtml(t().tickLabelFn(item.name))}">${uiIcon('check')}</button>
     <button class="item-main" data-id="${id}">
       <span class="item-name">${escapeHtml(item.name)}</span>
       ${itemSubline(item)}
     </button>
-    ${urgencyColor ? `<span class="urgency-square" style="--urgency-color:${urgencyColor}"></span>` : ''}
-    <span class="item-cat">${escapeHtml(t().categories[catKey])}</span>
-    <div class="urgency-wrap">
-      <button class="urgency-btn" data-id="${id}">⋮</button>
-      <div class="urgency-menu" data-menu-for="${id}">
-        ${Object.entries(URGENCY_LEVELS).map(([key, level]) => `
-          <button class="urgency-option" data-id="${id}" data-urgency="${key}">
-            <span class="dot" style="background:${level.color}"></span>${t().urgencyLabels[key]}
-          </button>
-        `).join('')}
-      </div>
-    </div>
-    <button class="delete-btn" data-id="${id}">✕</button>
+    ${isUrgent(item) ? `<span class="urgent-tag">${escapeHtml(t().urgentTag)}</span>` : ''}
   `;
   // The row sits on top of a green / red layer that a swipe uncovers (see swipe.js).
   const wrap = document.createElement('div');
   wrap.className = 'item-swipe';
-  wrap.innerHTML = '<div class="swipe-bg" aria-hidden="true"><span class="swipe-tick">✓</span><span class="swipe-trash">🗑</span></div>';
+  wrap.innerHTML = `<div class="swipe-bg" aria-hidden="true"><span class="swipe-tick">${uiIcon('check')}</span><span class="swipe-trash">${uiIcon('trash')}</span></div>`;
   wrap.appendChild(el);
   return wrap;
+}
+
+function groupSection({ key, title, count, items, icon, extraClass = '' }) {
+  const folded = state.collapsed.has(key);
+  const section = document.createElement('section');
+  section.className = `cat-group${extraClass}`;
+  section.dataset.group = key;
+  const header = document.createElement('button');
+  header.type = 'button';
+  header.className = 'cat-header';
+  header.dataset.cat = key;
+  header.setAttribute('aria-expanded', String(!folded));
+  header.innerHTML = `${icon}<span class="cat-header-name">${escapeHtml(title)}</span>
+    <span class="cat-header-count">${count}</span>
+    <svg class="cat-header-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  section.appendChild(header);
+  if (!folded) items.forEach((item) => section.appendChild(renderItemCard(item)));
+  return section;
+}
+
+function renderEmpty() {
+  const dict = t();
+  listEl.innerHTML = `
+    <div class="empty-state">
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <ellipse cx="48" cy="86" rx="30" ry="4" fill="var(--line)"/>
+        <path d="M14 40h68l-8 40H22z" fill="#c98b4a"/>
+        <path d="M14 40h68" stroke="#8a5a28" stroke-width="5" stroke-linecap="round"/>
+        <path d="M30 44l-2 32M42 44v32M54 44v32M66 44l2 32M20 58h56M23 70h50" stroke="#a8703a" stroke-width="2"/>
+        <path d="M28 40C28 14 68 14 68 40" fill="none" stroke="#8a5a28" stroke-width="5"/>
+      </svg>
+      <h2>${escapeHtml(dict.emptyTitle)}</h2>
+      <p>${escapeHtml(dict.emptyText)}</p>
+      <div class="empty-actions">
+        <button type="button" class="primary-btn" id="emptyAddBtn">${escapeHtml(dict.emptyAddLabel)}</button>
+        <button type="button" class="secondary-btn" id="emptyTemplateBtn">${escapeHtml(dict.emptyTemplateLabel)}</button>
+      </div>
+    </div>`;
+}
+
+function renderProgress(bought, total) {
+  $('progressBox').hidden = total === 0;
+  $('stats').textContent = total ? t().progressFn(bought, total) : '';
+  $('progressFill').style.transform = `scaleX(${total ? bought / total : 0})`;
 }
 
 function updateClearBought(boughtCount) {
@@ -72,70 +90,47 @@ function updateClearBought(boughtCount) {
   btn.textContent = t().clearBoughtFn(boughtCount);
 }
 
-// Shopping mode: one group per category (finished categories fold themselves once).
-function renderShoppingGroups() {
-  const groups = groupByCategory(state.items);
-  for (const g of groups) {
-    if (g.done && !state.completedSeen.has(g.catKey)) { state.completedSeen.add(g.catKey); state.collapsed.add(g.catKey); }
-    if (!g.done) state.completedSeen.delete(g.catKey);
-    const folded = state.collapsed.has(g.catKey);
-    const section = document.createElement('section');
-    section.className = 'cat-group' + (g.done ? ' done' : '');
-    section.style.setProperty('--cat-color', categoryColor(g.catKey));
-    const header = document.createElement('button');
-    header.type = 'button';
-    header.className = 'cat-header';
-    header.dataset.cat = g.catKey;
-    header.setAttribute('aria-expanded', String(!folded));
-    header.innerHTML = `<span class="cat-header-name">${escapeHtml(t().categories[g.catKey])}</span>
-      <span class="cat-header-count">${escapeHtml(t().categoryProgressFn(g.boughtCount, g.items.length))}</span>
-      <span class="cat-header-chevron" aria-hidden="true">${folded ? '▸' : '▾'}</span>`;
-    section.appendChild(header);
-    if (!folded) g.items.forEach(item => section.appendChild(renderItemCard(item)));
-    listEl.appendChild(section);
-  }
-}
-
+// The list: one group per aisle with what is still to buy (urgent first), then
+// everything already in the cart. Any group folds with a tap on its heading.
 export function render() {
   listEl.innerHTML = '';
-  $('appRoot').classList.toggle('shopping', state.shopping);
-  $('shopModeBtn').setAttribute('aria-pressed', String(state.shopping));
+  const total = state.items.length;
+  const bought = state.items.filter((i) => i.bought);
+  renderProgress(bought.length, total);
+  updateClearBought(bought.length);
 
-  if (state.items.length === 0) {
-    listEl.innerHTML = `<div class="empty-state">${t().emptyState}</div>`;
-    statsEl.textContent = t().statsFn(0, 0);
-    updateClearBought(0);
+  if (total === 0) {
+    renderEmpty();
+    state.justTicked = null;
     return;
   }
 
-  const unbought = state.items.filter(i => !i.bought);
-  const bought = state.items.filter(i => i.bought);
-
-  if (state.shopping) {
-    renderShoppingGroups();
-  } else {
-    // Items of the same category sit together (the category tag on each row, no heading
-    // line), most urgent first inside each category.
-    const sortedUnbought = [...unbought].sort(compareItems);
-    sortedUnbought.forEach(item => listEl.appendChild(renderItemCard(item)));
-
-    if (bought.length > 0) {
-      const boughtHeader = document.createElement('div');
-      boughtHeader.className = 'category-group-title bought-group-title';
-      boughtHeader.textContent = `${t().boughtSectionTitle} · ${bought.length}`;
-      listEl.appendChild(boughtHeader);
-      bought.forEach(item => listEl.appendChild(renderItemCard(item)));
-    }
+  for (const g of groupByCategory(state.items.filter((i) => !i.bought))) {
+    listEl.appendChild(groupSection({
+      key: g.catKey,
+      title: t().categories[safeCategoryKey(g.catKey)],
+      count: g.items.length,
+      items: g.items,
+      icon: categoryIcon(g.catKey),
+    }));
   }
 
-  updateClearBought(bought.length);
-  statsEl.textContent = t().statsFn(state.items.length, bought.length);
+  if (bought.length) {
+    const inCart = [...bought].sort((a, b) => (b.boughtAt ?? 0) - (a.boughtAt ?? 0));
+    listEl.appendChild(groupSection({
+      key: BOUGHT_GROUP,
+      title: t().inCartTitle,
+      count: bought.length,
+      items: inCart,
+      icon: '',
+      extraClass: ' bought-group',
+    }));
+  }
+  state.justTicked = null;
 }
 
 export function updateHeaderForList(name) {
   const list = state.lists.find(l => l.id === state.activeListId);
   const displayName = name || (list && list.name);
-  $('headerTitle').textContent = displayName
-    ? `${displayName} 🛒`
-    : t().headerTitle;
+  $('headerTitle').textContent = displayName || t().headerTitle;
 }

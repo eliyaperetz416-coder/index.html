@@ -9,6 +9,8 @@ export default defineConfig({
   outputDir: '../../test-results',
   use: {
     baseURL: 'http://127.0.0.1:5173',
+    // The offline copy would serve stale files between tests; pwa.spec.mjs turns it on.
+    serviceWorkers: 'block',
     ...devices['Pixel 7'],
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',

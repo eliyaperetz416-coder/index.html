@@ -131,10 +131,10 @@ export const CATEGORY_KEYWORDS = {
 
 // Colours per category (what used to be inlined in guessCategory).
 export const CATEGORY_COLORS = {
-  dairy: 'var(--teal)', bakery: 'var(--yellow)', veg: '#4ade80', fruit: '#fb923c',
-  meat: 'var(--coral)', clean: 'var(--purple)',
-  frozen: '#60a5fa', snacks: '#f472b6', drinks: '#38bdf8', baking: '#d97706',
-  other: 'var(--pink)',
+  dairy: 'var(--c-dairy)', bakery: 'var(--c-bakery)', veg: 'var(--c-veg)', fruit: 'var(--c-fruit)',
+  meat: 'var(--c-meat)', clean: 'var(--c-clean)',
+  frozen: 'var(--c-frozen)', snacks: 'var(--c-snacks)', drinks: 'var(--c-drinks)', baking: 'var(--c-baking)',
+  other: 'var(--c-other)',
 };
 
 // The order categories appear in on the list.

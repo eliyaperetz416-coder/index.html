@@ -1,4 +1,4 @@
-import { test, expect, resetEmulators, createFirstList, addItem, putHistory, serverItems } from './fixtures.mjs';
+import { test, expect, resetEmulators, createFirstList, addItem, putHistory, serverItems, groupNameOf } from './fixtures.mjs';
 
 const DAY = 86400000;
 test.beforeEach(async () => { await resetEmulators(); });
@@ -11,7 +11,13 @@ async function listWithHistory(page) {
     { name: 'חלה', catKey: 'bakery', timestamp: now - 5 * DAY },
     { name: 'זעתר', catKey: 'baking', timestamp: now - 7 * DAY },
   ]);
-  await page.click('#navStatsBtn'); await page.click('#navListBtn'); // lets the history listener deliver
+  // Wait until the history has reached the page (typing then offers it).
+  await expect(async () => {
+    await page.fill('#itemInput', '');
+    await page.fill('#itemInput', 'ח');
+    await expect(page.locator('.suggest-option').first()).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.fill('#itemInput', '');
   return id;
 }
 
@@ -23,7 +29,7 @@ test('typing shows past purchases, most frequent first; tapping one adds it with
 
   await page.locator('.suggest-option', { hasText: 'חלה' }).click();
   await expect(page.locator('.item-name')).toHaveText(['חלה']);
-  await expect(page.locator('.item', { hasText: 'חלה' }).locator('.item-cat')).toHaveText('מאפים 🍞');
+  await expect(groupNameOf(page, 'חלה')).toHaveText('מאפים');
   await expect(page.locator('#suggestBox')).toBeHidden();
   await expect(page.locator('#itemInput')).toHaveValue('');
   await expect.poll(async () => (await serverItems(id)).map((i) => `${i.name}:${i.catKey}`)).toEqual(['חלה:bakery']);
