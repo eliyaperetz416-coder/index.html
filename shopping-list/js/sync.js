@@ -209,7 +209,10 @@ function subscribeToActiveList() {
 
   // Once the list is on the current data model, put items from older versions into the
   // right departments (once per list on this phone), using the server's copy of them.
-  const sortOnce = () => recategorizeOnce(listId, async () => {
+  // Not on a preview copy ("…--design-demo-….web.app"): it shares the real lists, and
+  // re-sorting them waits for the real release.
+  const preview = location.hostname.includes('--');
+  const sortOnce = () => !preview && recategorizeOnce(listId, async () => {
     if (state.activeListId !== listId) return null;
     const snap = await FB().getDocs(FB().collection(FB().db, 'lists', listId, 'items'));
     return snap.metadata.fromCache ? null : snap.docs.map((d) => ({ id: d.id, ...d.data() }));
