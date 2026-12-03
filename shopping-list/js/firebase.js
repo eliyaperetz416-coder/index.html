@@ -22,7 +22,12 @@ const firebaseConfig = {
   appId: "1:307109384624:web:d00f77a99b119e581cc675",
 };
 
-const fbApp = initializeApp(firebaseConfig);
+// Sign-in on iPhone leaves the page and comes back. Safari only lets that work when
+// the sign-in helper lives on the same address as the app, so on Firebase Hosting
+// (the real app and its preview copies) the app's own address is used for it.
+// (Approved by eliya, 2026-12-03.) Elsewhere, e.g. local tests, the default stays.
+const onFirebaseHosting = /\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
+const fbApp = initializeApp(onFirebaseHosting ? { ...firebaseConfig, authDomain: location.hostname } : firebaseConfig);
 const auth = getAuth(fbApp);
 // Keep a copy of the data on the device (IndexedDB), so the app keeps working without a
 // connection and syncs when it comes back. Shared between open tabs.
