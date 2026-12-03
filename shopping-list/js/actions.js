@@ -96,6 +96,8 @@ export function initItemActions() {
       render();
       return;
     }
+    const deleteBtn = e.target.closest('.delete-btn');
+    if (deleteBtn) { deleteItem(deleteBtn.dataset.id); return; }
     const checkboxBtn = e.target.closest('.checkbox');
     if (checkboxBtn) { toggleBought(checkboxBtn.dataset.id); return; }
     if (e.target.closest('#emptyAddBtn')) { itemInput.focus(); return; }

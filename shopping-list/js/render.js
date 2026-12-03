@@ -43,6 +43,7 @@ function renderItemCard(item, memberNames) {
       ${itemSubline(item, memberNames)}
     </button>
     ${isUrgent(item) ? `<span class="urgent-tag">${escapeHtml(t().urgentTag)}</span>` : ''}
+    <button class="delete-btn" data-id="${id}" aria-label="${escapeHtml(`${t().deleteLabel}: ${item.name}`)}">${uiIcon('x')}</button>
   `;
   // The row sits on top of a green / red layer that a swipe uncovers (see swipe.js).
   const wrap = document.createElement('div');

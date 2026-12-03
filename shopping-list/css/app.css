@@ -186,7 +186,7 @@ html[dir="ltr"] .cat-header[aria-expanded="false"] .cat-header-chevron { transfo
   align-items: center;
   gap: 12px;
   min-height: 60px;
-  padding: 8px 8px 8px 16px;
+  padding: 8px 4px 8px 16px;
   background: var(--surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -196,7 +196,7 @@ html[dir="ltr"] .cat-header[aria-expanded="false"] .cat-header-chevron { transfo
   -webkit-user-select: none;
   transition: transform .18s ease, opacity .16s ease;
 }
-html[dir="rtl"] .item { padding: 8px 16px 8px 8px; }
+html[dir="rtl"] .item { padding: 8px 16px 8px 4px; }
 .item.dragging { transition: none; }
 .item.bought { background: var(--surface-dim); }
 .item.bought .item-main { opacity: .6; }
@@ -545,8 +545,17 @@ html[data-theme="dark"] .primary-btn.danger-btn { color: #2a0e06; }
   cursor: pointer;
 }
 .list-picker-item.active { border-color: var(--accent); }
-.list-picker-item .list-name { font-size: 16px; font-weight: 500; }
+.list-picker-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: start; background: none; border: none; padding: 4px 0; }
+.list-picker-item .list-name { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
 .list-picker-item .list-code { font-size: 13px; color: var(--text-dim); }
+.list-picker-check { color: var(--accent); display: grid; }
+.list-picker-check .ui-icon { width: 20px; height: 20px; }
+.list-picker-remove, .delete-btn {
+  flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px;
+  background: none; border: none; border-radius: 50%; color: var(--text-dim);
+}
+.list-picker-remove:hover, .delete-btn:hover, .list-picker-remove:focus-visible, .delete-btn:focus-visible { color: var(--danger); background: var(--surface-dim); }
+.list-picker-remove .ui-icon, .delete-btn .ui-icon { width: 20px; height: 20px; }
 
 /* Members, code */
 .code-box {

@@ -4,22 +4,29 @@ import { state } from './state.js';
 import { $ } from './util.js';
 import { escapeHtml } from './html.js';
 import { t } from './i18n.js';
-import { createList, joinList, switchToList, startSync } from './sync.js';
+import { createList, joinList, switchToList, startSync, deleteList, leaveList } from './sync.js';
+import { confirmDialog } from './confirm.js';
+import { uiIcon } from './icons.js';
 
 function renderListPicker() {
   const listPickerItemsEl = $('listPickerItems');
   if (state.lists.length === 0) {
     listPickerItemsEl.innerHTML = `<p class="stats-empty">${t().noListsYet}</p>`;
   } else {
-    listPickerItemsEl.innerHTML = state.lists.map(list => `
+    // Each row opens its list; the X deletes it (my own list) or leaves it (someone else's).
+    listPickerItemsEl.innerHTML = state.lists.map((list) => {
+      const mine = list.ownerUid === state.user?.uid;
+      const removeLabel = `${mine ? t().deleteListLabel : t().leaveListLabel}: ${list.name}`;
+      return `
       <div class="list-picker-item${list.id === state.activeListId ? ' active' : ''}" data-id="${escapeHtml(list.id)}">
-        <div>
-          <div class="list-name">${escapeHtml(list.name)}</div>
-          <div class="list-code">${escapeHtml(t().joinCodeLabel)}: ${escapeHtml(list.code)}</div>
-        </div>
-        ${list.id === state.activeListId ? '✓' : ''}
-      </div>
-    `).join('');
+        <button type="button" class="list-picker-open" data-id="${escapeHtml(list.id)}">
+          <span class="list-name">${escapeHtml(list.name)}</span>
+          <span class="list-code">${escapeHtml(t().joinCodeLabel)}: ${escapeHtml(list.code)}</span>
+        </button>
+        ${list.id === state.activeListId ? `<span class="list-picker-check">${uiIcon('check')}</span>` : ''}
+        <button type="button" class="list-picker-remove" data-id="${escapeHtml(list.id)}" aria-label="${escapeHtml(removeLabel)}">${uiIcon(mine ? 'trash' : 'x')}</button>
+      </div>`;
+    }).join('');
   }
   $('signedInEmail').textContent = state.user ? state.user.email : '';
 }
@@ -54,13 +61,27 @@ export function initListUi() {
     }
   });
 
-  $('listPickerItems').addEventListener('click', (e) => {
+  $('listPickerItems').addEventListener('click', async (e) => {
+    const remove = e.target.closest('.list-picker-remove');
+    if (remove) {
+      const list = state.lists.find((l) => l.id === remove.dataset.id);
+      if (!list) return;
+      const mine = list.ownerUid === state.user?.uid;
+      const ok = await confirmDialog(mine
+        ? { text: t().confirmDeleteFn(list.name), okLabel: t().deleteListLabel, danger: true }
+        : { text: t().confirmLeaveFn(list.name), okLabel: t().leaveListLabel, danger: true });
+      if (!ok) return;
+      if (mine) await deleteList(list.id); else await leaveList(list.id);
+      return;
+    }
     const item = e.target.closest('.list-picker-item');
     if (item) {
       switchToList(item.dataset.id);
       listPickerOverlay.classList.remove('show');
     }
   });
+  // The picker follows changes (a list deleted or left disappears from it).
+  document.addEventListener('lists-changed', () => { if (listPickerOverlay.classList.contains('show')) renderListPicker(); });
 
   // First-run screen: same actions, shown when the user has no list at all
   const welcomeNewListInput = $('welcomeNewListInput');

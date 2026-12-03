@@ -81,3 +81,41 @@ test('"quick add" suggestions show only while nothing is left to buy', async ({ 
   await page.locator('.item .checkbox').click();
   await expect(page.locator('#suggestionsCard')).toBeVisible();
 });
+
+test('the X on an item deletes it, and undo brings it back', async ({ page }) => {
+  const id = await createFirstList(page, 'איקס');
+  await addItem(page, 'ביצים');
+  const x = page.locator('.item .delete-btn');
+  await expect(x).toHaveAttribute('aria-label', 'מחק: ביצים');
+  const box = await x.boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  await x.click();
+  await expect(page.locator('.item')).toHaveCount(0);
+  await expect.poll(async () => (await serverItems(id)).length).toBe(0);
+  await expect(page.locator('#toastText')).toHaveText('הפריט נמחק');
+  await page.click('#toastAction');
+  await expect(page.locator('.item-name')).toHaveText(['ביצים']);
+});
+
+test('a list I created can be deleted straight from the lists screen', async ({ page }) => {
+  const first = await createFirstList(page, 'ראשונה');
+  await page.click('#listPickerBtn');
+  await page.fill('#newListNameInput', 'למחיקה');
+  await page.click('#createListBtn');
+  await expect(page.locator('.list-picker-item')).toHaveCount(2);
+  const row = page.locator('.list-picker-item', { hasText: 'למחיקה' });
+  await expect(row.locator('.list-picker-remove')).toHaveAttribute('aria-label', 'מחק את הרשימה: למחיקה');
+
+  await row.locator('.list-picker-remove').click();
+  await expect(page.locator('#confirmText')).toContainText('למחוק את "למחיקה"');
+  await page.click('#confirmCancel');
+  await expect(page.locator('.list-picker-item')).toHaveCount(2);
+
+  await row.locator('.list-picker-remove').click();
+  await page.click('#confirmOk');
+  await expect(page.locator('.list-picker-item')).toHaveCount(1);
+  await expect(page.locator('.list-picker-item .list-name')).toHaveText('ראשונה');
+  await page.click('#closeListPickerBtn');
+  await expect(page.locator('#headerTitle')).toContainText('ראשונה');
+  expect(await readListDoc(page, first)).not.toBeNull();
+});
