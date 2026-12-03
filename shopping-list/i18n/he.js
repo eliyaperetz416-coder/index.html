@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "החשבון נמחק",
   deleteAccountFailed: "לא הצלחנו למחוק את החשבון. התחברו מחדש ונסו שוב.",
   addLabel: "הוספה",
+  addedByFn: (name) => `נוסף ע״י ${name}`,
+  pasteTip: "טיפ: אפשר להדביק כאן רשימה שלמה, וכל שורה תהפוך לפריט.",
+  inviteLabel: "הזמנה לרשימה",
 };

@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "Аккаунт удалён",
   deleteAccountFailed: "Не удалось удалить аккаунт. Войдите снова и повторите.",
   addLabel: "Добавить",
+  addedByFn: (name) => `добавил(а) ${name}`,
+  pasteTip: "Совет: вставьте сюда целый список, и каждая строка станет товаром.",
+  inviteLabel: "Пригласить в список",
 };

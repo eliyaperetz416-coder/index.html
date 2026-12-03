@@ -23,6 +23,7 @@ ten languages.
 | `js/icons.js`, `js/celebrate.js` | Category drawings and interface icons; the party when the last item is ticked |
 | `js/pwa.js`, `sw.js`, `manifest.json` | Install on the phone, offline copy, "a new version is ready" bar |
 | `js/account.js` | Deleting the account |
+| `js/model.js` (`parsePastedList`, `addedByName`) | Pasting a whole list; "added by" on shared lists |
 | `js/list-manage.js`, `js/confirm.js` | List settings: rename, code, members, leave, delete; invitation link |
 | `js/templates.js`, `js/templates-ui.js` | Ready-made and saved templates |
 | `js/stats-calc.js` | The numbers of the stats screen (week / month, most bought) |

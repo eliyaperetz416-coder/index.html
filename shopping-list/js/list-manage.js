@@ -143,6 +143,7 @@ export function initListManage() {
   $('copyCodeBtn').addEventListener('click', () => { const l = activeList(); if (l) copy(l.code, t().codeCopied); });
   $('copyLinkBtn').addEventListener('click', () => { const l = activeList(); if (l) copy(linkFor(l), t().linkCopied); });
   $('shareBtn').addEventListener('click', share);
+  $('inviteBtn').addEventListener('click', share); // the same invitation, from the header
 
   $('newCodeBtn').addEventListener('click', async () => {
     const list = activeList();

@@ -3,10 +3,12 @@ import { state } from './state.js';
 import { $ } from './util.js';
 import { guessCategoryKey, safeCategoryKey } from './category.js';
 import { newId } from './ids.js';
-import { addItemDoc, setBought, deleteItemDoc, deleteItemsDoc } from './sync.js';
+import { addItemDoc, addItemDocs, setBought, deleteItemDoc, deleteItemsDoc } from './sync.js';
 import { render } from './render.js';
 import { showUndoDelete, showUndoTick } from './undo.js';
-import { finishedShopping } from './model.js';
+import { finishedShopping, parsePastedList } from './model.js';
+import { showToast } from './ui.js';
+import { t } from './i18n.js';
 import { celebrate } from './celebrate.js';
 
 // Each action writes one item document; the list re-renders from the live listener
@@ -38,6 +40,23 @@ export function deleteItem(id) {
   showUndoDelete([item]);
 }
 
+// A whole list pasted into the add box (two or more lines): one item per line, each in
+// its guessed aisle. One undo takes them all back out.
+export function addPastedList(text) {
+  if (!state.activeListId) return false;
+  const waiting = state.items.filter((i) => !i.bought).map((i) => i.name);
+  const names = parsePastedList(text, waiting);
+  if (!names) return false; // a single line: let the box take it as usual
+  const created = names.length
+    ? addItemDocs(names.map((name) => ({ name, catKey: guessCategoryKey(name, state.lang) })))
+    : [];
+  showToast(t().templateAddedFn(created.length), created.length ? {
+    actionLabel: t().undoLabel,
+    onAction: () => deleteItemsDoc(created),
+  } : {});
+  return true;
+}
+
 // "Clear what's bought": removes every ticked item (they come back with Undo).
 export function clearBought() {
   const bought = state.items.filter(i => i.bought);
@@ -59,6 +78,14 @@ export function initItemActions() {
     itemInput.focus();
   };
   $('addBtn').addEventListener('click', addTyped);
+  itemInput.addEventListener('paste', (e) => {
+    const text = e.clipboardData?.getData('text/plain');
+    if (text && addPastedList(text)) {
+      e.preventDefault();
+      itemInput.value = '';
+      itemInput.dispatchEvent(new Event('input'));
+    }
+  });
   $('addBar').addEventListener('submit', (e) => e.preventDefault());
 
   listEl.addEventListener('click', (e) => {

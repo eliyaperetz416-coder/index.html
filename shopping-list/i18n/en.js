@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "Your account was deleted",
   deleteAccountFailed: "Could not delete the account. Sign in again and retry.",
   addLabel: "Add",
+  addedByFn: (name) => `added by ${name}`,
+  pasteTip: "Tip: paste a whole list here and each line becomes an item.",
+  inviteLabel: "Invite to the list",
 };

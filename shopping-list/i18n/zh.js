@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "账户已删除",
   deleteAccountFailed: "无法删除账户。请重新登录后再试。",
   addLabel: "添加",
+  addedByFn: (name) => `添加者 ${name}`,
+  pasteTip: "提示：在这里粘贴整个清单，每一行都会变成一项。",
+  inviteLabel: "邀请加入清单",
 };

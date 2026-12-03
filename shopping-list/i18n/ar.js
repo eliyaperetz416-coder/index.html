@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "تم حذف الحساب",
   deleteAccountFailed: "تعذّر حذف الحساب. سجّل الدخول مجدداً وحاول مرة أخرى.",
   addLabel: "إضافة",
+  addedByFn: (name) => `أضافه ${name}`,
+  pasteTip: "نصيحة: الصق قائمة كاملة هنا وسيصبح كل سطر عنصرًا.",
+  inviteLabel: "دعوة إلى القائمة",
 };

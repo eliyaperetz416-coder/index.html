@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "Votre compte a été supprimé",
   deleteAccountFailed: "Impossible de supprimer le compte. Reconnectez-vous et réessayez.",
   addLabel: "Ajouter",
+  addedByFn: (name) => `ajouté par ${name}`,
+  pasteTip: "Astuce : collez une liste entière ici, chaque ligne devient un article.",
+  inviteLabel: "Inviter dans la liste",
 };

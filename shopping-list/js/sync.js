@@ -262,6 +262,7 @@ function onListsChanged() {
     if (ready(active)) subscribeToActiveList();
   } else {
     updateHeaderForList();
+    render(); // members and their names show on the items ("added by")
   }
   document.dispatchEvent(new Event('lists-changed'));
   registerOldJoinCodes();

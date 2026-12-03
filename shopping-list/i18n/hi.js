@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "आपका खाता हटा दिया गया",
   deleteAccountFailed: "खाता नहीं हटाया जा सका। फिर से साइन इन करके कोशिश करें।",
   addLabel: "जोड़ें",
+  addedByFn: (name) => `जोड़ा गया: ${name}`,
+  pasteTip: "सुझाव: यहाँ पूरी सूची पेस्ट करें, हर पंक्ति एक आइटम बन जाएगी।",
+  inviteLabel: "सूची में आमंत्रित करें",
 };

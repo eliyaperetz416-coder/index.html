@@ -172,3 +172,35 @@ export function resolveTheme(saved, phonePrefersDark) {
   if (saved === 'light' || saved === 'dark') return saved;
   return phonePrefersDark ? 'dark' : 'light';
 }
+
+// ---------- pasting a whole list ----------
+// Text pasted into the add box with two or more lines (a list from WhatsApp, Notes...)
+// becomes one item per line. Bullets, numbers and tick boxes in front are dropped,
+// as are empty lines, repeats and names already waiting on the list.
+export const MAX_PASTED_ITEMS = 100;
+const LINE_PREFIX = /^(?:[\s\-–—*•·▪◦○●✓✔☐☑✅⬜🔲🔳]|\[[ xX✓]?\])*(?:\d{1,3}\s*[.)\-:]\s*)?(?:[\-–—*•·]\s*)?/u;
+
+export function parsePastedList(text, waitingNames = []) {
+  if (typeof text !== 'string') return null;
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) return null; // one line: an ordinary paste into the box
+  const seen = new Set(waitingNames.map((n) => String(n).trim().toLowerCase()));
+  const names = [];
+  for (const line of lines) {
+    const name = line.replace(LINE_PREFIX, '').trim().slice(0, 100);
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    names.push(name);
+    if (names.length === MAX_PASTED_ITEMS) break;
+  }
+  return names;
+}
+
+// The first name of whoever added an item, when it was someone else on a shared list.
+export function addedByName(item, myUid, memberNames) {
+  const uid = item?.createdBy;
+  if (!uid || uid === myUid || !memberNames || !Object.hasOwn(memberNames, uid)) return '';
+  const full = memberNames[uid];
+  return typeof full === 'string' ? full.trim().split(/\s+/)[0].slice(0, 30) : '';
+}

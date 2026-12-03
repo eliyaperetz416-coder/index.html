@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "Dein Konto wurde gelöscht",
   deleteAccountFailed: "Das Konto konnte nicht gelöscht werden. Melde dich neu an und versuche es erneut.",
   addLabel: "Hinzufügen",
+  addedByFn: (name) => `hinzugefügt von ${name}`,
+  pasteTip: "Tipp: Füge hier eine ganze Liste ein – jede Zeile wird ein Artikel.",
+  inviteLabel: "Zur Liste einladen",
 };

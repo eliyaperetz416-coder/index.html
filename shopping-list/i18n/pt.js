@@ -130,4 +130,7 @@ export default {
   deleteAccountDone: "Sua conta foi excluída",
   deleteAccountFailed: "Não foi possível excluir a conta. Entre de novo e tente outra vez.",
   addLabel: "Adicionar",
+  addedByFn: (name) => `adicionado por ${name}`,
+  pasteTip: "Dica: cole aqui uma lista inteira e cada linha vira um item.",
+  inviteLabel: "Convidar para a lista",
 };

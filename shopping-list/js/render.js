@@ -3,23 +3,35 @@ import { t } from './i18n.js';
 import { $ } from './util.js';
 import { escapeHtml } from './html.js';
 import { safeCategoryKey, categoryColor } from './category.js';
-import { groupByCategory, isUrgent } from './model.js';
+import { groupByCategory, isUrgent, addedByName } from './model.js';
 import { categoryIcon, uiIcon } from './icons.js';
 
 const listEl = $('list');
 const BOUGHT_GROUP = '_bought';
 
-// "2 packs · gluten-free" under the name (nothing when both are empty).
-function itemSubline(item) {
+// "2 packs · gluten-free · added by Dana" under the name (nothing when all are empty).
+// "Added by" only names someone else, on a list shared with others.
+function itemSubline(item, memberNames) {
   const quantity = typeof item.quantity === 'string' ? item.quantity.trim() : '';
   const note = typeof item.note === 'string' ? item.note.trim() : '';
-  if (!quantity && !note) return '';
-  return `<span class="item-sub">${quantity ? `<b class="item-qty">${escapeHtml(quantity)}</b>` : ''}${quantity && note ? ' · ' : ''}${escapeHtml(note)}</span>`;
+  const by = addedByName(item, state.user?.uid, memberNames);
+  const parts = [
+    quantity && `<b class="item-qty">${escapeHtml(quantity)}</b>`,
+    note && escapeHtml(note),
+    by && `<span class="item-by">${escapeHtml(t().addedByFn(by))}</span>`,
+  ].filter(Boolean);
+  return parts.length ? `<span class="item-sub">${parts.join(' · ')}</span>` : '';
+}
+
+// Names of the active list's members, only when it is shared.
+function sharedMemberNames() {
+  const list = state.lists.find((l) => l.id === state.activeListId);
+  return list && Array.isArray(list.members) && list.members.length > 1 ? list.memberNames : null;
 }
 
 // Everything in `item` was written by some list member, so nothing is trusted:
 // text is escaped, and category name and colour are derived from the category key.
-function renderItemCard(item) {
+function renderItemCard(item, memberNames) {
   const id = escapeHtml(item.id);
   const el = document.createElement('div');
   el.className = 'item' + (item.bought ? ' bought' : '') + (item.id === state.justTicked ? ' just-ticked' : '');
@@ -28,7 +40,7 @@ function renderItemCard(item) {
     <button class="checkbox" data-id="${id}" aria-pressed="${item.bought ? 'true' : 'false'}" aria-label="${escapeHtml(t().tickLabelFn(item.name))}">${uiIcon('check')}</button>
     <button class="item-main" data-id="${id}">
       <span class="item-name">${escapeHtml(item.name)}</span>
-      ${itemSubline(item)}
+      ${itemSubline(item, memberNames)}
     </button>
     ${isUrgent(item) ? `<span class="urgent-tag">${escapeHtml(t().urgentTag)}</span>` : ''}
   `;
@@ -40,7 +52,7 @@ function renderItemCard(item) {
   return wrap;
 }
 
-function groupSection({ key, title, count, items, icon, extraClass = '' }) {
+function groupSection({ key, title, count, items, icon, memberNames, extraClass = '' }) {
   const folded = state.collapsed.has(key);
   const section = document.createElement('section');
   section.className = `cat-group${extraClass}`;
@@ -54,7 +66,7 @@ function groupSection({ key, title, count, items, icon, extraClass = '' }) {
     <span class="cat-header-count">${count}</span>
     <svg class="cat-header-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   section.appendChild(header);
-  if (!folded) items.forEach((item) => section.appendChild(renderItemCard(item)));
+  if (!folded) items.forEach((item) => section.appendChild(renderItemCard(item, memberNames)));
   return section;
 }
 
@@ -71,6 +83,7 @@ function renderEmpty() {
       </svg>
       <h2>${escapeHtml(dict.emptyTitle)}</h2>
       <p>${escapeHtml(dict.emptyText)}</p>
+      <p class="empty-tip">${escapeHtml(dict.pasteTip)}</p>
       <div class="empty-actions">
         <button type="button" class="primary-btn" id="emptyAddBtn">${escapeHtml(dict.emptyAddLabel)}</button>
         <button type="button" class="secondary-btn" id="emptyTemplateBtn">${escapeHtml(dict.emptyTemplateLabel)}</button>
@@ -105,6 +118,7 @@ export function render() {
     return;
   }
 
+  const memberNames = sharedMemberNames();
   for (const g of groupByCategory(state.items.filter((i) => !i.bought))) {
     listEl.appendChild(groupSection({
       key: g.catKey,
@@ -112,6 +126,7 @@ export function render() {
       count: g.items.length,
       items: g.items,
       icon: categoryIcon(g.catKey),
+      memberNames,
     }));
   }
 
@@ -123,6 +138,7 @@ export function render() {
       count: bought.length,
       items: inCart,
       icon: '',
+      memberNames,
       extraClass: ' bought-group',
     }));
   }

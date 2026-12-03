@@ -42,6 +42,7 @@ export function applyLanguage() {
   $('addBtn').setAttribute('aria-label', dict.addLabel);
   $('templatesBtn').setAttribute('aria-label', dict.templatesLabel);
   $('listPickerBtn').setAttribute('aria-label', dict.listPickerTitle);
+  $('inviteBtn').setAttribute('aria-label', dict.inviteLabel);
   $('settingsBtn').setAttribute('aria-label', dict.settingsTitle);
   $('settingsTitle').textContent = dict.settingsTitle;
   $('langLabel').textContent = dict.langLabel;

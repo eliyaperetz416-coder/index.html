@@ -132,7 +132,8 @@ function detectHabits() {
 function renderSuggestions() {
   const card = $('suggestionsCard');
   const listEl = $('suggestionsList');
-  const habits = detectHabits();
+  // Only while there is nothing left to buy, so it never gets in the way while shopping.
+  const habits = state.items.some((i) => !i.bought) ? [] : detectHabits();
 
   card.hidden = habits.length === 0;
   if (habits.length === 0) return;
