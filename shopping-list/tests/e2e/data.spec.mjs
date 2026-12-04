@@ -35,6 +35,7 @@ test('two people editing at the same time do not overwrite each other', async ({
   await ctx.setOffline(true);
   await guest.fill('#itemInput', 'לחם');
   await guest.click('#addBtn');
+  await guest.click('#editSaveBtn');
   await page.locator('.item', { hasText: 'חלב' }).locator('.checkbox').click();
   await expect.poll(async () => (await serverItems(id)).find((i) => i.name === 'חלב')?.bought).toBe(true);
   await ctx.setOffline(false);

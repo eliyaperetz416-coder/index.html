@@ -40,9 +40,13 @@ function write(promise) {
 // ============================================================
 // ITEM WRITES
 // ============================================================
-export function addItemDoc({ id, name, catKey }) {
+export function addItemDoc({ id, name, catKey, quantity, note, urgency }) {
+  const extra = {};
+  if (quantity) extra.quantity = quantity;
+  if (note) extra.note = note;
+  if (urgency) extra.urgency = urgency;
   write(FB().setDoc(itemRef(state.activeListId, id), {
-    name, catKey, bought: false, boughtAt: null, createdAt: Date.now(), createdBy: state.user.uid,
+    name, catKey, bought: false, boughtAt: null, createdAt: Date.now(), createdBy: state.user.uid, ...extra,
   }));
 }
 
@@ -322,8 +326,10 @@ export function startSync() {
 // MEMBERS' NAMES: each member publishes their own display name on the list
 // ============================================================
 const nameChecks = new Set();
-function publishMyName() {
-  const name = (state.user.displayName || '').trim().slice(0, 100);
+// The name from the first-run questions, else the Google account's name.
+export function publishMyName() {
+  if (!state.user) return;
+  const name = (state.profileName || state.user.displayName || '').trim().slice(0, 100);
   if (!name) return;
   const uid = state.user.uid;
   for (const list of state.lists) {

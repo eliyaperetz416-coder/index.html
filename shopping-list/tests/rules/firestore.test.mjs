@@ -399,3 +399,25 @@ test('templates must have a sane shape and cannot change who created them', asyn
   await assertSucceeds(setDoc(tplRef(db, 'g'), template()));
   await assertFails(updateDoc(tplRef(as(OWNER), 'g'), { createdBy: OWNER }));
 });
+
+// ---------- users/{uid}: the first-run answers ----------
+const profile = (over = {}) => ({ name: 'דנה', consentAt: serverTimestamp(), consentVersion: '2026-12-04', marketing: false, ...over });
+
+test('a user can write and read only their own first-run answers', async () => {
+  await assertSucceeds(setDoc(doc(as(MEMBER), 'users', MEMBER), profile({ heardFrom: 'friend', marketing: true, marketingAt: serverTimestamp() })));
+  await assertSucceeds(getDoc(doc(as(MEMBER), 'users', MEMBER)));
+  await assertFails(getDoc(doc(as(OWNER), 'users', MEMBER)));
+  await assertFails(setDoc(doc(as(OWNER), 'users', MEMBER), profile()));
+  await assertFails(getDocs(collection(as(MEMBER), 'users')));
+  await assertFails(getDoc(doc(anon(), 'users', MEMBER)));
+  await assertSucceeds(deleteDoc(doc(as(MEMBER), 'users', MEMBER)));
+});
+
+test('first-run answers must have a name, the agreement and only known fields', async () => {
+  const db = as(MEMBER);
+  await assertFails(setDoc(doc(db, 'users', MEMBER), profile({ name: '' })));
+  await assertFails(setDoc(doc(db, 'users', MEMBER), { name: 'דנה', marketing: false }));
+  await assertFails(setDoc(doc(db, 'users', MEMBER), profile({ heardFrom: 'tv-ad' })));
+  await assertFails(setDoc(doc(db, 'users', MEMBER), profile({ marketing: 'yes' })));
+  await assertFails(setDoc(doc(db, 'users', MEMBER), profile({ isAdmin: true })));
+});

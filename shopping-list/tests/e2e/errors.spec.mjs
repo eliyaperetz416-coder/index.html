@@ -32,6 +32,7 @@ test('a failed save tells the user', async ({ page }) => {
   await page.evaluate(() => { window.FB.setDoc = () => Promise.reject({ code: 'unavailable' }); });
   await page.fill('#itemInput', 'חלב');
   await page.click('#addBtn');
+  await page.click('#editSaveBtn');
   await expect(page.locator('#toast')).toHaveClass(/show/);
   await expect(page.locator('#toast')).toContainText('השינוי לא נשמר');
   await expect(page.locator('#toast')).toContainText('אין חיבור לאינטרנט');

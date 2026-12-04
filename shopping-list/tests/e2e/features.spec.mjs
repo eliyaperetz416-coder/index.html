@@ -1,6 +1,6 @@
 // Pasting a whole list, "added by", the invite button, and quick-add only on an empty list.
 import { devices } from '@playwright/test';
-import { test, expect, resetEmulators, routeFirebase, signInAs, createFirstList, addItem, readListDoc, serverItems, putItems, putHistory } from './fixtures.mjs';
+import { test, expect, resetEmulators, routeFirebase, signInAs, answerFirstRun, createFirstList, addItem, readListDoc, serverItems, putItems, putHistory } from './fixtures.mjs';
 
 const DAY = 86400000;
 test.beforeEach(async () => { await resetEmulators(); });
@@ -43,17 +43,20 @@ test('on a shared list, items show who added them; my own items do not', async (
   await routeFirebase(ctx);
   const guest = await ctx.newPage();
   await guest.goto('/');
-  await signInAs(guest, 'u-b', 'b@example.com');
+  await signInAs(guest, 'u-b', 'b@example.com', { answerQuestions: false });
   await guest.evaluate(async () => {
     const { updateProfile } = window.__fb.auth;
     await updateProfile(window.FB.auth.currentUser, { displayName: 'דנה כהן' });
   });
   await guest.reload();
+  await expect(guest.locator('#profileName')).toHaveValue('דנה כהן'); // filled in from Google
+  await answerFirstRun(guest);
   await guest.fill('#welcomeJoinInput', code);
   await guest.click('#welcomeJoinBtn');
   await expect(guest.locator('.item-name')).toHaveText(['חלב']);
   await guest.fill('#itemInput', 'לחם');
   await guest.click('#addBtn');
+  await guest.click('#editSaveBtn');
 
   await expect(page.locator('.item', { hasText: 'לחם' }).locator('.item-by')).toHaveText('נוסף ע״י דנה');
   await expect(page.locator('.item', { hasText: 'חלב' }).locator('.item-by')).toHaveCount(0);
@@ -86,7 +89,7 @@ test('the X on an item deletes it, and undo brings it back', async ({ page }) =>
   const id = await createFirstList(page, 'איקס');
   await addItem(page, 'ביצים');
   const x = page.locator('.item .delete-btn');
-  await expect(x).toHaveAttribute('aria-label', 'מחק: ביצים');
+  await expect(x).toHaveAttribute('aria-label', 'מחיקה: ביצים');
   const box = await x.boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(44);
   await x.click();

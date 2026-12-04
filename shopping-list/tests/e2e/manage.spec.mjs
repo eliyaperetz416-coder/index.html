@@ -1,6 +1,6 @@
 import { devices } from '@playwright/test';
 import {
-  test, expect, resetEmulators, signInAs, routeFirebase, createFirstList, addItem, readListDoc,
+  test, expect, resetEmulators, signInAs, answerFirstRun, routeFirebase, createFirstList, addItem, readListDoc,
   serverItems, adminGet, adminList, adminSet, currentUid,
 } from './fixtures.mjs';
 
@@ -11,8 +11,8 @@ async function guest(browser, sub, name) {
   await routeFirebase(ctx);
   const page = await ctx.newPage();
   await page.goto('/');
-  await signInAs(page, sub, `${sub}@example.com`);
-  if (name) await page.evaluate(async (n) => { await window.__fb.auth.updateProfile(window.FB.auth.currentUser, { displayName: n }); }, name);
+  await signInAs(page, sub, `${sub}@example.com`, { answerQuestions: false });
+  await answerFirstRun(page, name); // the name others see is the one given on the first run
   return { ctx, page };
 }
 
@@ -85,7 +85,7 @@ test('members are listed by name with owner and "you" badges', async ({ page, br
   await expect(other.locator('#manageMembersLabel')).toHaveText('חברים (2)');
   await expect(other.locator('#memberList li')).toHaveCount(2);
   await expect(other.locator('#memberList')).toContainText('יוסי');
-  await expect(other.locator('#memberList li', { hasText: 'יוסי' })).toContainText('אתה');
+  await expect(other.locator('#memberList li', { hasText: 'יוסי' })).toContainText('אני');
   await expect.poll(async () => (await readListDoc(page, id)).memberNames?.['u-two'] ?? Object.values((await readListDoc(page, id)).memberNames || {}).join()).toContain('יוסי');
   await ctx.close();
 });

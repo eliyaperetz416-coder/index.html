@@ -30,13 +30,30 @@ export async function resetEmulators() {
 }
 
 // Signs the page in as a fake Google user (the Auth emulator accepts an unsigned JSON "id token").
-export async function signInAs(page, sub, email) {
+export async function signInAs(page, sub, email, { answerQuestions = true } = {}) {
   await page.waitForFunction(() => window.FB && window.__fb);
   await page.evaluate(async ({ sub, email }) => {
     const { GoogleAuthProvider, signInWithCredential } = window.__fb.auth;
     const credential = GoogleAuthProvider.credential(JSON.stringify({ sub, email, email_verified: true }));
     await signInWithCredential(window.FB.auth, credential);
   }, { sub, email });
+  if (answerQuestions) await answerFirstRun(page);
+}
+
+// The one-time "a few details" sheet after the first sign-in of an account.
+export async function answerFirstRun(page, name) {
+  const answered = await page.evaluate(async () => {
+    const { doc, getDoc } = window.__fb.firestore;
+    const snap = await getDoc(doc(window.FB.db, 'users', window.FB.auth.currentUser.uid));
+    return snap.exists();
+  });
+  if (answered) return;
+  await page.locator('#profileOverlay.show').waitFor();
+  if (name) await page.fill('#profileName', name);
+  else if (!(await page.inputValue('#profileName'))) await page.fill('#profileName', 'בודק');
+  await page.check('#profileConsent');
+  await page.click('#profileSaveBtn');
+  await page.locator('#profileOverlay.show').waitFor({ state: 'hidden' });
 }
 
 export async function readListDoc(page, listId) {
@@ -66,9 +83,14 @@ export async function createFirstList(page, name, sub = 'u-x') {
   return activeListId(page);
 }
 
-export async function addItem(page, name) {
+// Types a name, presses add, and adds it from the new-item sheet as it is.
+export async function addItem(page, name, { quantity, note } = {}) {
   await page.fill('#itemInput', name);
   await page.click('#addBtn');
+  await page.locator('#itemEditOverlay.show').waitFor();
+  if (quantity) await page.fill('#editQuantity', quantity);
+  if (note) await page.fill('#editNote', note);
+  await page.click('#editSaveBtn');
   await page.locator('.item-name', { hasText: name }).first().waitFor();
 }
 

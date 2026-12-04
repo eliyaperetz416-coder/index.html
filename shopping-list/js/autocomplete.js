@@ -41,10 +41,9 @@ export function initAutocomplete(addItem) {
   }
 
   function pick(option) {
-    addItem(option.name, option.catKey);
     input.value = '';
     close();
-    input.focus();
+    addItem(option.name, option.catKey); // opens the new-item sheet, which takes the focus
   }
 
   input.addEventListener('input', refresh);
@@ -57,9 +56,10 @@ export function initAutocomplete(addItem) {
     else if (e.key === 'Enter') {
       e.preventDefault();
       if (active >= 0) { pick(options[active]); return; }
-      addItem(input.value);
+      const typed = input.value;
       input.value = '';
       close();
+      addItem(typed);
     }
   });
 

@@ -4,6 +4,7 @@ import { $, DEBUG } from './util.js';
 import { messageFor } from './ui.js';
 import { startSync, stopSync } from './sync.js';
 import { closeListPicker } from './lists-ui.js';
+import { checkProfile, closeProfile } from './profile.js';
 
 const loginScreen = $('loginScreen');
 const appRoot = $('appRoot');
@@ -37,10 +38,13 @@ function startAuthListener() {
       loginScreen.style.display = 'none';
       appRoot.style.display = 'block';
       startSync();
+      checkProfile();
     } else {
       loginScreen.style.display = 'flex';
       appRoot.style.display = 'none';
       closeListPicker();
+      closeProfile();
+      state.profileName = null;
       stopSync();
     }
   });

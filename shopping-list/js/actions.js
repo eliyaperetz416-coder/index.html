@@ -11,6 +11,7 @@ import { finishedShopping, parsePastedList } from './model.js';
 import { showToast } from './ui.js';
 import { t } from './i18n.js';
 import { celebrate } from './celebrate.js';
+import { openNewItem } from './item-edit.js';
 
 // Which department a new item goes to: the one this phone's user chose by hand for the
 // same name before; else the guess from the name; else (for a name the guesser does
@@ -25,9 +26,15 @@ export function departmentFor(name, pastCatKey) {
 // Each action writes one item document; the list re-renders from the live listener
 // (immediately, from the local cache — also offline).
 // `pastCatKey` comes from an autocomplete suggestion (the category of the last purchase).
-export function addItem(name, pastCatKey) {
+export function addItem(name, pastCatKey, extra = {}) {
   if (!name.trim() || !state.activeListId) return;
-  addItemDoc({ id: newId(), name: name.trim(), catKey: departmentFor(name, pastCatKey) });
+  addItemDoc({ id: newId(), name: name.trim(), catKey: extra.catKey || departmentFor(name, pastCatKey), ...extra });
+}
+
+// Typed or picked from the suggestions: first a small sheet for quantity and a note.
+export function requestAddItem(name, pastCatKey) {
+  if (!name.trim() || !state.activeListId) return;
+  openNewItem(name.trim(), departmentFor(name, pastCatKey));
 }
 
 export function toggleBought(id) {
@@ -81,10 +88,10 @@ export function initItemActions() {
   const listEl = $('list');
 
   const addTyped = () => {
-    addItem(itemInput.value);
+    const typed = itemInput.value;
     itemInput.value = '';
     itemInput.dispatchEvent(new Event('input')); // closes the suggestions
-    itemInput.focus();
+    requestAddItem(typed);
   };
   $('addBtn').addEventListener('click', addTyped);
   itemInput.addEventListener('paste', (e) => {

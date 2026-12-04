@@ -8,6 +8,8 @@ rules_version = '2';
 //   lists/{listId}/templates/{id}   saved list templates (see below)
 //   lists/{listId}/joins/{uid}      "I joined with this code" — written by the joiner
 //   joinCodes/{code}                code -> listId; can be looked up one at a time, never listed
+//   users/{uid}                     the first-run answers: name, consent, "how did you hear
+//                                   about us", e-mail updates; only that user reads or writes it
 //
 // Version 1 lists kept items and purchase history as arrays on the list document. Any
 // member's app copies them into items/history, then sets schemaVersion: 2. From then on
@@ -194,6 +196,21 @@ service cloud.firestore {
           && request.resource.data.at == request.time
           && get(codePath(request.resource.data.code)).data.listId == listId;
       }
+    }
+
+    match /users/{uid} {
+      function validProfile(d) {
+        return d.keys().hasOnly(['name', 'consentAt', 'consentVersion', 'heardFrom', 'marketing', 'marketingAt'])
+          && validName(d.name)
+          && d.consentAt is timestamp
+          && d.consentVersion is string && d.consentVersion.size() <= 20
+          && optional(d, 'heardFrom', d.heardFrom in ['friend', 'social', 'search', 'store', 'other'])
+          && d.marketing is bool
+          && optional(d, 'marketingAt', d.marketingAt is timestamp);
+      }
+      allow get, delete: if signedIn() && me() == uid;
+      allow list: if false;
+      allow create, update: if signedIn() && me() == uid && validProfile(request.resource.data);
     }
 
     match /joinCodes/{code} {

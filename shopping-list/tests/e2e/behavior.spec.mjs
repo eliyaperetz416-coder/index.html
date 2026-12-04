@@ -78,6 +78,9 @@ test('pressing Enter adds an item and blank names are ignored', async ({ page })
   await expect(page.locator('.item')).toHaveCount(0);
   await page.fill('#itemInput', 'מלפפון');
   await page.press('#itemInput', 'Enter');
+  // The new-item sheet opens on the quantity; a second Enter adds it as it is.
+  await expect(page.locator('#editQuantity')).toBeFocused();
+  await page.press('#editQuantity', 'Enter');
   await expect(page.locator('.item-name')).toHaveText(['מלפפון']);
   await expect(page.locator('#itemInput')).toHaveValue('');
 });

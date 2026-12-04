@@ -184,9 +184,37 @@
         <span id="signedInEmail"></span>
         <button class="text-link-btn" id="signOutBtn">התנתק</button>
       </div>
+      <button class="text-link-btn" id="editProfileBtn">השם שלי ברשימות</button>
     </div>
 
     <button class="close-btn" id="closeListPickerBtn">סגור</button>
+  </div>
+</div>
+
+<div class="settings-overlay" id="profileOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <h2 id="profileTitle">ברוכים הבאים</h2>
+    <p class="sheet-lead" id="profileLead">עוד רגע מתחילים. רק כמה פרטים:</p>
+    <div class="setting-group">
+      <label id="profileNameLabel" for="profileName">השם שיופיע ליד מה שהוספת</label>
+      <input class="field" type="text" id="profileName" maxlength="100" autocomplete="given-name" />
+    </div>
+    <div class="setting-group">
+      <label id="profileHeardLabel" for="profileHeard">מאיפה שמעת עלינו? (לא חובה)</label>
+      <select id="profileHeard"></select>
+    </div>
+    <label class="check-row" for="profileConsent">
+      <input type="checkbox" id="profileConsent">
+      <span><span id="profileConsentText">קראתי ואני מסכים/ה ל</span><a href="privacy.html" target="_blank" rel="noopener" id="profilePrivacyLink">מדיניות הפרטיות</a></span>
+    </label>
+    <label class="check-row" for="profileMarketing">
+      <input type="checkbox" id="profileMarketing">
+      <span id="profileMarketingText">אשמח לקבל במייל עדכונים על חידושים באפליקציה (לא חובה)</span>
+    </label>
+    <p class="form-error" id="profileError" role="alert"></p>
+    <div class="sheet-actions">
+      <button class="primary-btn" id="profileSaveBtn" disabled>המשך</button>
+    </div>
   </div>
 </div>
 
@@ -201,6 +229,7 @@
     <div class="setting-group">
       <label id="editQuantityLabel" for="editQuantity">כמות</label>
       <input class="field" type="text" id="editQuantity" maxlength="40" autocomplete="off" />
+      <div class="qty-chips" id="qtyChips"></div>
     </div>
     <div class="setting-group">
       <label id="editNoteLabel" for="editNote">הערה</label>

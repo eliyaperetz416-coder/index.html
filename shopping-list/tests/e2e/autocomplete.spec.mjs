@@ -28,6 +28,7 @@ test('typing shows past purchases, most frequent first; tapping one adds it with
   await expect(page.locator('#itemInput')).toHaveAttribute('aria-expanded', 'true');
 
   await page.locator('.suggest-option', { hasText: 'חלה' }).click();
+  await page.click('#editSaveBtn');
   await expect(page.locator('.item-name')).toHaveText(['חלה']);
   await expect(groupNameOf(page, 'חלה')).toHaveText('מאפים');
   await expect(page.locator('#suggestBox')).toBeHidden();
@@ -42,6 +43,7 @@ test('arrow keys and Enter pick a suggestion; Escape closes; Enter without selec
   await page.press('#itemInput', 'ArrowDown');
   await expect(page.locator('.suggest-option[aria-selected="true"]')).toHaveText('חלה');
   await page.press('#itemInput', 'Enter');
+  await page.press('#editQuantity', 'Enter');
   await expect(page.locator('.item-name')).toHaveText(['חלה']);
 
   await page.fill('#itemInput', 'זע');
@@ -51,6 +53,7 @@ test('arrow keys and Enter pick a suggestion; Escape closes; Enter without selec
 
   await page.fill('#itemInput', 'חלי');
   await page.press('#itemInput', 'Enter');
+  await page.press('#editQuantity', 'Enter');
   await expect(page.locator('.item-name', { hasText: 'חלי' })).toBeVisible();
 });
 

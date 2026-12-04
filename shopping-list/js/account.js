@@ -20,6 +20,7 @@ export async function deleteAccount() {
       const ok = list.ownerUid === uid ? await deleteList(list.id) : await leaveList(list.id);
       if (!ok) throw new Error('list cleanup failed');
     }
+    await FB().deleteDoc(FB().doc(FB().db, 'users', uid)).catch(() => {});
     await FB().auth.currentUser.delete();
     showToast(t().deleteAccountDone);
     return true;

@@ -29,6 +29,7 @@ test('creating the first list from the welcome screen opens it, and items persis
 
   await page.fill('#itemInput', 'חלב');
   await page.click('#addBtn');
+  await page.click('#editSaveBtn');
   await expect(page.locator('.item-name', { hasText: 'חלב' })).toBeVisible();
 
   const listId = await activeListId(page);
@@ -49,6 +50,7 @@ test('marking bought adds one purchase and un-marking removes it again', async (
   await page.click('#welcomeCreateBtn');
   await page.fill('#itemInput', 'ביצים');
   await page.click('#addBtn');
+  await page.click('#editSaveBtn');
   const listId = await activeListId(page);
 
   const history = async () => (await serverHistory(listId)).length;
@@ -70,6 +72,7 @@ test('a wrong join code shows "not found"; a real code from a second user joins'
   await page.click('#welcomeCreateBtn');
   await page.fill('#itemInput', 'לחם');
   await page.click('#addBtn');
+  await page.click('#editSaveBtn');
   const listId = await activeListId(page);
   const { code } = await readListDoc(page, listId);
 

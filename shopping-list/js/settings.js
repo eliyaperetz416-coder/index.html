@@ -8,6 +8,7 @@ import { render, updateHeaderForList } from './render.js';
 import { renderStats } from './stats.js';
 import { renderConnection } from './connection.js';
 import { applyItemEditLanguage } from './item-edit.js';
+import { applyProfileLanguage } from './profile.js';
 import { applyListManageLanguage } from './list-manage.js';
 import { applyTemplatesLanguage } from './templates-ui.js';
 import { resolveTheme, THEMES } from './model.js';
@@ -90,6 +91,8 @@ export function applyLanguage() {
   applyListManageLanguage();
   applyTemplatesLanguage();
   applyItemEditLanguage();
+  applyProfileLanguage();
+  $('editProfileBtn').textContent = dict.editProfileLabel;
   $('langSelect').value = state.lang;
   renderConnection();
   render(); // re-render the list in the new language
