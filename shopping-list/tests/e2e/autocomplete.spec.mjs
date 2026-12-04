@@ -43,7 +43,7 @@ test('arrow keys and Enter pick a suggestion; Escape closes; Enter without selec
   await page.press('#itemInput', 'ArrowDown');
   await expect(page.locator('.suggest-option[aria-selected="true"]')).toHaveText('חלה');
   await page.press('#itemInput', 'Enter');
-  await page.press('#editQuantity', 'Enter');
+  await page.press('#itemEditPanel', 'Enter');
   await expect(page.locator('.item-name')).toHaveText(['חלה']);
 
   await page.fill('#itemInput', 'זע');
@@ -53,7 +53,7 @@ test('arrow keys and Enter pick a suggestion; Escape closes; Enter without selec
 
   await page.fill('#itemInput', 'חלי');
   await page.press('#itemInput', 'Enter');
-  await page.press('#editQuantity', 'Enter');
+  await page.press('#itemEditPanel', 'Enter');
   await expect(page.locator('.item-name', { hasText: 'חלי' })).toBeVisible();
 });
 

@@ -219,7 +219,7 @@
 </div>
 
 <div class="settings-overlay" id="itemEditOverlay">
-  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="itemEditTitle">
+  <div class="settings-panel" id="itemEditPanel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="itemEditTitle">
     <h2 id="itemEditTitle">עריכת פריט</h2>
 
     <div class="setting-group">
@@ -229,6 +229,18 @@
     <div class="setting-group">
       <label id="editQuantityLabel" for="editQuantity">כמות</label>
       <input class="field" type="text" id="editQuantity" maxlength="40" autocomplete="off" />
+      <div class="qty-pick">
+        <div class="qty-mode" role="group">
+          <button type="button" id="qtyModeUnits" aria-pressed="true">יחידות</button>
+          <button type="button" id="qtyModeWeight" aria-pressed="false">משקל</button>
+        </div>
+        <div class="qty-stepper" id="qtyStepper">
+          <button type="button" id="qtyMinus" aria-label="פחות">−</button>
+          <output id="qtyCount" aria-live="polite">0</output>
+          <button type="button" id="qtyPlus" aria-label="יותר">+</button>
+        </div>
+        <select id="qtyWeight" aria-label="בחירת משקל" hidden></select>
+      </div>
       <div class="qty-chips" id="qtyChips"></div>
     </div>
     <div class="setting-group">

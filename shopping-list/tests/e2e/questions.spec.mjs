@@ -85,3 +85,33 @@ test('a pasted list does not ask for each item', async ({ page }) => {
   await expect(page.locator('.item')).toHaveCount(2);
   await expect(page.locator('#itemEditOverlay')).not.toHaveClass(/show/);
 });
+
+test('quantity without a keyboard: plus and minus for units, a 50 gram wheel for weight', async ({ page }) => {
+  const id = await createFirstList(page, 'גלגלת');
+  await page.fill('#itemInput', 'גבינה');
+  await page.click('#addBtn');
+  await expect(page.locator('#itemEditPanel')).toBeFocused();
+  expect(await page.evaluate(() => document.activeElement.tagName)).not.toBe('INPUT');
+
+  await page.click('#qtyPlus');
+  await page.click('#qtyPlus');
+  await page.click('#qtyPlus');
+  await page.click('#qtyMinus');
+  await expect(page.locator('#qtyCount')).toHaveText('2');
+  await expect(page.locator('#editQuantity')).toHaveValue('2');
+
+  await page.click('#qtyModeWeight');
+  await expect(page.locator('#qtyStepper')).toBeHidden();
+  await expect(page.locator('#editQuantity')).toHaveValue('');
+  await page.selectOption('#qtyWeight', '250');
+  await expect(page.locator('#editQuantity')).toHaveValue('250 גרם');
+  await page.selectOption('#qtyWeight', '1500');
+  await expect(page.locator('#editQuantity')).toHaveValue('1.5 ק״ג');
+  await page.click('#editSaveBtn');
+  await expect.poll(async () => (await serverItems(id))[0]).toMatchObject({ name: 'גבינה', quantity: '1.5 ק״ג' });
+
+  // Editing it later opens on the wheel with the same weight.
+  await page.locator('.item-main').first().click();
+  await expect(page.locator('#qtyWeight')).toBeVisible();
+  await expect(page.locator('#qtyWeight')).toHaveValue('1500');
+});

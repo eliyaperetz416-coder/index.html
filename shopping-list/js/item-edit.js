@@ -10,10 +10,12 @@ import { rememberCategory } from './learned.js';
 import { itemChanges, isUrgent } from './model.js';
 import { updateItemDoc, deleteItemDoc } from './sync.js';
 import { showUndoDelete } from './undo.js';
+import { weightSteps, formatWeight, countOf, stepCount, weightOf } from './quantity.js';
 
 let editingId = null;
 let newItem = null;   // { name } while the sheet adds a new item
 let onAdd = null;     // (name, extra) => void, from initItemEdit
+let weightMode = false;
 
 export function applyItemEditLanguage() {
   const dict = t();
@@ -30,6 +32,14 @@ export function applyItemEditLanguage() {
   $('itemEditTitle').textContent = newItem ? dict.newItemTitle : dict.editItemTitle;
   $('qtyChips').innerHTML = dict.quickQuantities
     .map((q) => `<button type="button" data-qty="${escapeHtml(q)}" aria-pressed="false">${escapeHtml(q)}</button>`).join('');
+  $('qtyModeUnits').textContent = dict.qtyUnitsLabel;
+  $('qtyModeWeight').textContent = dict.qtyWeightLabel;
+  $('qtyMinus').setAttribute('aria-label', dict.qtyLessLabel);
+  $('qtyPlus').setAttribute('aria-label', dict.qtyMoreLabel);
+  $('qtyWeight').setAttribute('aria-label', dict.weightPickLabel);
+  $('qtyWeight').innerHTML = `<option value="">${escapeHtml(dict.weightPickLabel)}</option>`
+    + weightSteps().map((g) => `<option value="${g}">${escapeHtml(formatWeight(g, dict))}</option>`).join('');
+  syncPickers();
   $('editCancelBtn').textContent = dict.cancelLabel;
   $('editDeleteBtn').textContent = dict.deleteLabel;
   const select = $('editCategory');
@@ -38,9 +48,41 @@ export function applyItemEditLanguage() {
   if (current) select.value = current;
 }
 
+function setWeightMode(on) {
+  weightMode = on;
+  $('qtyModeUnits').setAttribute('aria-pressed', String(!on));
+  $('qtyModeWeight').setAttribute('aria-pressed', String(on));
+  $('qtyStepper').hidden = on;
+  $('qtyWeight').hidden = !on;
+}
+
+// The counter and the wheel follow the quantity text, however it was set.
+function syncPickers() {
+  const value = $('editQuantity').value;
+  const grams = weightOf(value, t());
+  if (grams) setWeightMode(true);
+  else if (countOf(value)) setWeightMode(false);
+  $('qtyCount').textContent = String(countOf(value));
+  $('qtyWeight').value = grams ? String(grams) : '';
+}
+
 function markChips() {
   const value = $('editQuantity').value.trim();
   for (const b of $('qtyChips').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.qty === value));
+  syncPickers();
+}
+
+function setQuantity(value) {
+  $('editQuantity').value = value;
+  markChips();
+}
+
+// Opens without the keyboard (eliya, 2026-12-04: on the iPhone it covered the sheet):
+// focus goes to the sheet itself, and the keyboard comes up only when a field is tapped.
+function showSheet() {
+  document.activeElement?.blur?.();
+  $('itemEditOverlay').classList.add('show');
+  $('itemEditPanel').focus({ preventScroll: true });
 }
 
 function setMode(adding) {
@@ -58,9 +100,9 @@ export function openNewItem(name, catKey) {
   $('editCategory').value = safeCategoryKey(catKey);
   newItem.guess = $('editCategory').value;
   $('editUrgent').checked = false;
+  setWeightMode(false);
   markChips();
-  $('itemEditOverlay').classList.add('show');
-  $('editQuantity').focus();
+  showSheet();
 }
 
 export function openItemEdit(itemId) {
@@ -74,9 +116,9 @@ export function openItemEdit(itemId) {
   $('editNote').value = item.note || '';
   $('editCategory').value = safeCategoryKey(item.catKey);
   $('editUrgent').checked = isUrgent(item);
+  setWeightMode(false);
   markChips();
-  $('itemEditOverlay').classList.add('show');
-  $('editName').focus();
+  showSheet();
 }
 
 // cancelled: a new item that was not added goes back into the add box.
@@ -110,9 +152,21 @@ export function initItemEdit({ onAddItem } = {}) {
   $('qtyChips').addEventListener('click', (e) => {
     const chip = e.target.closest('button[data-qty]');
     if (!chip) return;
-    const input = $('editQuantity');
-    input.value = input.value.trim() === chip.dataset.qty ? '' : chip.dataset.qty;
-    markChips();
+    setQuantity($('editQuantity').value.trim() === chip.dataset.qty ? '' : chip.dataset.qty);
+  });
+  $('qtyModeUnits').addEventListener('click', () => {
+    if (weightOf($('editQuantity').value, t())) setQuantity('');
+    setWeightMode(false);
+  });
+  $('qtyModeWeight').addEventListener('click', () => {
+    if (countOf($('editQuantity').value)) setQuantity('');
+    setWeightMode(true);
+  });
+  $('qtyPlus').addEventListener('click', () => setQuantity(stepCount($('editQuantity').value, 1)));
+  $('qtyMinus').addEventListener('click', () => setQuantity(stepCount($('editQuantity').value, -1)));
+  $('qtyWeight').addEventListener('change', (e) => {
+    const grams = Number(e.target.value);
+    setQuantity(grams ? formatWeight(grams, t()) : '');
   });
   $('editQuantity').addEventListener('input', markChips);
   const overlay = $('itemEditOverlay');
@@ -141,7 +195,8 @@ export function initItemEdit({ onAddItem } = {}) {
   };
   $('editSaveBtn').addEventListener('click', save);
   overlay.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); save(); }
+    // Enter in a field, or on the sheet itself right after it opened, saves.
+    if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target === $('itemEditPanel'))) { e.preventDefault(); save(); }
     if (e.key === 'Escape') close(true);
   });
   $('editCancelBtn').addEventListener('click', () => close(true));

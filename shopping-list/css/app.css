@@ -419,6 +419,16 @@ html[dir="rtl"] .item { padding: 8px 16px 8px 4px; }
 .check-row input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--accent); }
 .check-row a { color: var(--accent); }
 .primary-btn:disabled { opacity: .45; cursor: not-allowed; }
+.qty-pick { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.qty-mode { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.qty-mode button { min-height: 44px; padding: 0 16px; border: 0; background: var(--surface); color: inherit; font-size: 15px; }
+.qty-mode button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.qty-stepper { display: flex; align-items: center; gap: 6px; }
+.qty-stepper[hidden] { display: none; }
+.qty-stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: inherit; font-size: 22px; line-height: 1; }
+.qty-stepper output { min-width: 32px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#qtyWeight { flex: 1; min-width: 140px; min-height: 44px; }
+.settings-panel:focus { outline: none; }
 .qty-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .qty-chips button { min-height: 40px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; font-size: 15px; }
 .qty-chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }

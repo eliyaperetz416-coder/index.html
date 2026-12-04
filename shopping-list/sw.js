@@ -5,7 +5,7 @@
 // checks they match and that every app file is listed below). The new worker downloads
 // the new files and waits; the app then shows "a new version is ready" with an install
 // button, which tells the waiting worker to take over.
-const VERSION = '2026.12.04-3';
+const VERSION = '2026.12.04-4';
 const CACHE = `shopping-list-${VERSION}`;
 
 const APP_FILES = [
@@ -43,6 +43,7 @@ const APP_FILES = [
   'js/icons.js',
   'js/ids.js',
   'js/item-edit.js',
+  'js/quantity.js',
   'js/keep-awake.js',
   'js/learned.js',
   'js/list-manage.js',
