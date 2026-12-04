@@ -5,6 +5,7 @@ import { messageFor } from './ui.js';
 import { startSync, stopSync } from './sync.js';
 import { closeListPicker } from './lists-ui.js';
 import { checkProfile, closeProfile } from './profile.js';
+import { splashDone } from './splash.js';
 
 const loginScreen = $('loginScreen');
 const appRoot = $('appRoot');
@@ -28,14 +29,6 @@ function showLoginError(err) {
   existingMsg.textContent = messageFor(err) + code;
 }
 
-// The "was signed in last time" hint read by js/boot.js.
-function rememberSignedIn(yes) {
-  try {
-    if (yes) localStorage.setItem('signedInBefore', '1');
-    else localStorage.removeItem('signedInBefore');
-  } catch { /* storage blocked: the sign-in screen just shows as before */ }
-}
-function stopWaiting() { document.documentElement.classList.remove('returning'); }
 
 let listening = false;
 function startAuthListener() {
@@ -43,8 +36,6 @@ function startAuthListener() {
   listening = true;
   window.FB.onAuthChange((user) => {
     state.user = user;
-    rememberSignedIn(!!user);
-    stopWaiting();
     if (user) {
       loginScreen.style.display = 'none';
       appRoot.style.display = 'block';
@@ -57,6 +48,7 @@ function startAuthListener() {
       closeProfile();
       state.profileName = null;
       stopSync();
+      splashDone(); // signed out: the sign-in screen is the first screen
     }
   });
 }
@@ -70,7 +62,7 @@ let explainedLoadFailure = false;
 function loadFirebase() {
   loading ??= import('./firebase.js')
     .then(() => true)
-    .catch((err) => { console.error('Firebase failed to load:', err); stopWaiting(); return false; });
+    .catch((err) => { console.error('Firebase failed to load:', err); splashDone(); return false; });
   return loading;
 }
 
@@ -87,8 +79,6 @@ export function connectFirebase() {
 window.addEventListener('firebase-auth-error', (e) => showLoginError(e.detail));
 
 export function initAuth() {
-  // Never wait on the logo for long: after a few seconds the sign-in button shows anyway.
-  setTimeout(stopWaiting, 6000);
   $('googleSignInBtn').addEventListener('click', async () => {
     clearLoginError();
     // Only await when Firebase is missing: with it loaded, sign-in starts synchronously

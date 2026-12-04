@@ -641,7 +641,20 @@ html[data-theme="dark"] .primary-btn.danger-btn { color: #2a0e06; }
 .delete-btn { background: none; border: none; color: var(--text-dim); width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; font-size: 16px; }
 
 /* Login, welcome, load error */
-.returning .login-box > :not(.login-logo) { visibility: hidden; }
+/* The opening screen: the logo until the first screen is ready, then a 0.3 s fade */
+.splash {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  background: var(--bg);
+  transition: opacity .3s var(--settle), transform .3s var(--settle);
+}
+.splash.leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.splash img { width: 88px; height: 88px; animation: splashIn .4s var(--settle) both; }
+.splash-bar { width: 120px; height: 4px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
+.splash-bar i { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--accent); animation: splashRun 1.1s ease-in-out infinite; }
+@keyframes splashIn { from { opacity: 0; transform: scale(.9); } }
+@keyframes splashRun { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+html[dir="rtl"] .splash-bar i { animation-direction: reverse; }
 .login-screen { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px; width: 100%; }
 .login-box { width: 100%; max-width: 360px; text-align: center; }
 .login-logo { display: block; margin: 0 auto 16px; }

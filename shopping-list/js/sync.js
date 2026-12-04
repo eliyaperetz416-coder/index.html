@@ -15,6 +15,7 @@ import { renderStats } from './stats.js';
 import { generateJoinCode, normalizeJoinCode, isValidJoinCode } from './codes.js';
 import { readTemplate } from './templates.js';
 import { newId } from './ids.js';
+import { splashDone } from './splash.js';
 import {
   SCHEMA_VERSION, planMigration, historyStartKey, flattenHistory, sortItems,
   isStaleBought, purchaseEntry, monthKey, REMOVE,
@@ -208,6 +209,7 @@ function subscribeToActiveList() {
   updateHeaderForList();
   if (!state.activeListId) {
     $('stats').textContent = '';
+    splashDone(); // the welcome screen is ready
     return;
   }
   const listId = state.activeListId;
@@ -237,6 +239,7 @@ function subscribeToActiveList() {
     cleanupStaleBoughtItems();
     render();
     renderStats();
+    splashDone(); // the list is drawn with its items
     const list = state.lists.find((l) => l.id === listId);
     if (state.items.length && (list?.schemaVersion ?? 1) === SCHEMA_VERSION) sortOnce();
   }, (err) => onListError(listId, err)));
@@ -319,6 +322,7 @@ export function startSync() {
     $('loadErrorText').textContent = messageFor(err);
     appRoot.classList.remove('no-list');
     appRoot.classList.add('load-failed');
+    splashDone();
   });
 }
 
