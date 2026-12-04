@@ -695,6 +695,8 @@ html[dir="rtl"] .update-bar { padding: 8px 16px 8px 8px; }
 .update-bar[hidden] { display: none; }
 .update-bar span { flex: 1; }
 .update-bar button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: var(--accent-ink); color: var(--accent); font-weight: 700; }
+.resort-bar { top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); gap: 8px; }
+.update-bar .resort-later { background: none; color: var(--accent-ink); padding: 0 8px; text-decoration: underline; }
 
 .offline-bar {
   display: flex;

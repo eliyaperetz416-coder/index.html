@@ -10,6 +10,7 @@ import { $ } from './util.js';
 import { showToast, messageFor } from './ui.js';
 import { render, updateHeaderForList } from './render.js';
 import { recategorizeOnce } from './recategorize.js';
+import { askToResort, resortDone, closeResortOffer } from './resort-ui.js';
 import { renderStats } from './stats.js';
 import { generateJoinCode, normalizeJoinCode, isValidJoinCode } from './codes.js';
 import { readTemplate } from './templates.js';
@@ -181,6 +182,7 @@ function stopActiveList() {
   activeUnsubs.forEach((unsub) => unsub());
   activeUnsubs = [];
   subscribedListId = null;
+  closeResortOffer();
 }
 
 function onListError(listId, err) {
@@ -207,16 +209,16 @@ function subscribeToActiveList() {
   const listId = state.activeListId;
   subscribedListId = listId;
 
-  // Once the list is on the current data model, put items from older versions into the
-  // right departments (once per list on this phone), using the server's copy of them.
-  // Not on a preview copy ("…--design-demo-….web.app"): it shares the real lists, and
-  // re-sorting them waits for the real release.
-  const preview = location.hostname.includes('--');
-  const sortOnce = () => !preview && recategorizeOnce(listId, async () => {
+  // Once the list is on the current data model, offer (once per list on this phone) to
+  // put items an older version misplaced into the right departments, using the server's
+  // copy of them.
+  const sortOnce = () => recategorizeOnce(listId, async () => {
     if (state.activeListId !== listId) return null;
     const snap = await FB().getDocs(FB().collection(FB().db, 'lists', listId, 'items'));
     return snap.metadata.fromCache ? null : snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  }, setItemsCategory);
+  }, setItemsCategory, (count) => askToResort(count, listId)).then((changes) => {
+    if (changes) resortDone(listId, changes, setItemsCategory);
+  });
 
   activeUnsubs.push(FB().onSnapshot(listRef(listId), (snap) => {
     if (!snap.exists()) return;

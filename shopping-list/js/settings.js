@@ -61,6 +61,8 @@ export function applyLanguage() {
   $('checkUpdateBtn').textContent = dict.checkUpdatesLabel;
   $('updateText').textContent = dict.updateReady;
   $('updateBtn').textContent = dict.updateNowLabel;
+  $('resortBtn').textContent = dict.resortLabel;
+  $('resortLaterBtn').textContent = dict.resortLaterLabel;
   $('deleteAccountBtn').textContent = dict.deleteAccountLabel;
   $('closeSettingsBtn').textContent = dict.close;
   $('statsTopCategoryLabel').textContent = dict.statsTopCategory;

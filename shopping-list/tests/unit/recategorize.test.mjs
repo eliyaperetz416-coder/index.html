@@ -43,23 +43,49 @@ test('nothing moves into "other", and broken entries are skipped', () => {
   assert.deepEqual(plan([{ id: 'x', name: 'זזזזז', catKey: 'dairy' }, { id: 'y', name: 42 }, null]), []);
 });
 
-test('runs once per list: a second call writes nothing', async () => {
+const yes = async () => true;
+
+test('asks once per list: after "sort" it is not asked again', async () => {
   const writes = [];
+  const asked = [];
   const write = async (listId, changes) => { writes.push([listId, changes]); };
   const items = [{ id: 'a', name: 'פסטה', catKey: 'other' }];
-  await recategorizeOnce('L1', items, write);
-  await recategorizeOnce('L1', items, write);
+  const done = await recategorizeOnce('L1', items, write, async (n) => { asked.push(n); return true; });
+  assert.deepEqual(done, [{ id: 'a', catKey: guessCategoryKey('פסטה', 'he'), from: 'other' }]);
+  await recategorizeOnce('L1', items, write, yes);
+  assert.deepEqual(asked, [1]);
   assert.equal(writes.length, 1);
-  await recategorizeOnce('L2', [], write); // an empty list is not marked as done
+  await recategorizeOnce('L2', [], write, yes); // an empty list is not marked as done
   assert.equal(store.get('recategorized:v1:L2'), undefined);
+});
+
+test('"no thanks" is final; closing without an answer asks again next time', async () => {
+  const items = [{ id: 'a', name: 'פסטה', catKey: 'other' }];
+  let writes = 0;
+  const write = async () => { writes++; };
+  await recategorizeOnce('L4', items, write, async () => null);
+  assert.equal(store.get('recategorized:v1:L4'), undefined);
+  await recategorizeOnce('L4', items, write, async () => false);
+  assert.equal(store.get('recategorized:v1:L4'), '1');
+  let asked = false;
+  await recategorizeOnce('L4', items, write, async () => { asked = true; return true; });
+  assert.equal(asked, false);
+  assert.equal(writes, 0);
+});
+
+test('nothing to sort: no question, and never asked for that list', async () => {
+  let asked = false;
+  await recategorizeOnce('L5', [{ id: 'c', name: 'חלב', catKey: 'dairy' }], async () => {}, async () => { asked = true; return true; });
+  assert.equal(asked, false);
+  assert.equal(store.get('recategorized:v1:L5'), '1');
 });
 
 test('a failed save is tried again next time', async () => {
   let calls = 0;
   const failing = async () => { calls++; throw new Error('offline'); };
-  await recategorizeOnce('L3', [{ id: 'a', name: 'פסטה', catKey: 'other' }], failing);
+  await recategorizeOnce('L3', [{ id: 'a', name: 'פסטה', catKey: 'other' }], failing, yes);
   assert.equal(store.get('recategorized:v1:L3'), undefined);
-  await recategorizeOnce('L3', [{ id: 'a', name: 'פסטה', catKey: 'other' }], async () => { calls++; });
+  await recategorizeOnce('L3', [{ id: 'a', name: 'פסטה', catKey: 'other' }], async () => { calls++; }, yes);
   assert.equal(calls, 2);
   assert.equal(store.get('recategorized:v1:L3'), '1');
 });

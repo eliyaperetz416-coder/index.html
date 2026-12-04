@@ -17,10 +17,12 @@ import { initListUi } from './lists-ui.js';
 import { initAuth, connectFirebase } from './auth.js';
 import { cleanupStaleBoughtItems } from './sync.js';
 import { initConnection } from './connection.js';
+import { initResortBar } from './resort-ui.js';
 
 async function main() {
   // First, so that even if something below fails, a fixed version can still arrive.
   initPwa();
+  initResortBar();
   captureInvite(); // ?join=CODE in the address: remember it, then clean the address
   // A language we cannot load (unknown value in storage, or offline) falls back to Hebrew.
   if (!(await loadLanguage(state.lang))) state.lang = 'he';

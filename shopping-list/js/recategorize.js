@@ -1,10 +1,9 @@
-// One-time re-sort (approved by eliya, 2026-12-03): the first time this version opens a
-// list, items still in the department an earlier version guessed for them move to the
-// department the new word lists give. Items someone moved by hand stay where they are:
-// an item counts as "never moved" only when its department equals what an old version
-// would have guessed, or is "other". Nothing ever moves INTO "other".
-// Runs once per list on each phone (marked in localStorage); repeating it is harmless,
-// because the result is the same.
+// One-time offer to re-sort (eliya, 2026-12-04): the first time this version opens a
+// list that has items an earlier version put in the wrong department, a bar asks
+// whether to sort them. It is asked once per list on each phone: after "sort" (once
+// saved) or "no thanks" it never shows again. Items someone moved by hand stay where they
+// are: an item counts as "never moved" only when its department equals what an old
+// version would have guessed, or is "other". Nothing ever moves INTO "other".
 import { state } from './state.js';
 import { guessCategoryKey, guessWith, normalizeText, safeCategoryKey, CATEGORY_KEYWORDS } from './category.js';
 import { rememberedCategory } from './learned.js';
@@ -53,19 +52,29 @@ export function plannedChanges(items, legacy, original) {
 }
 
 // `items` is the list's items as the server has them, or an async function that reads
-// them (null when the server can't be reached). `write(listId, changes)` saves.
-export async function recategorizeOnce(listId, items, write) {
-  if (!listId || done(listId) || running.has(listId)) return;
+// them (null when the server can't be reached). `ask(count)` shows the offer and resolves
+// true ("sort"), false ("no thanks") or null (closed without an answer: ask next time).
+// `write(listId, changes)` saves. Resolves with the changes made ({ id, catKey, from }),
+// or null.
+export async function recategorizeOnce(listId, items, write, ask) {
+  if (!listId || done(listId) || running.has(listId)) return null;
   running.add(listId);
   try {
     if (typeof items === 'function') items = await items();
-    if (!items?.length) return; // offline, or nothing on the list yet: try next time
+    if (!items?.length) return null; // offline, or nothing on the list yet: try next time
     const { LEGACY_WORDS, ORIGINAL_WORDS } = await import('./recategorize-legacy.js');
     const changes = plannedChanges(items, LEGACY_WORDS, ORIGINAL_WORDS);
-    if (changes.length) await write(listId, changes);
+    if (!changes.length) { markDone(listId); return null; }
+    const answer = await ask(changes.length);
+    if (answer === false) markDone(listId);
+    if (answer !== true) return null;
+    await write(listId, changes);
     markDone(listId);
+    const was = new Map(items.map((i) => [i?.id, safeCategoryKey(i?.catKey)]));
+    return changes.map((c) => ({ ...c, from: was.get(c.id) }));
   } catch (err) {
     console.error('Re-sorting the list failed (will try again next time):', err);
+    return null;
   } finally {
     running.delete(listId);
   }
