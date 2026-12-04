@@ -11,9 +11,10 @@
 :root {
   --radius: 14px;
   --pill: 999px;
-  --bar-h: 72px;
+  --bar-h: 80px;
   --font: 'Rubik', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --shadow: 0 1px 0 var(--line);
+  --float-shadow: 0 8px 24px rgba(29, 42, 31, .14), 0 1px 3px rgba(29, 42, 31, .08);
   --ease: cubic-bezier(.2, .8, .2, 1);
   --settle: cubic-bezier(.22, 1, .36, 1); /* ease-out-quint: a quick settle, no overshoot */
 
@@ -52,6 +53,7 @@ html[data-theme="dark"] {
   --warn: #f0b860;
   --overlay: rgba(0, 0, 0, .6);
   --shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  --float-shadow: 0 8px 28px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4);
   --c-dairy: #7fb2ec; --c-bakery: #e3b066; --c-veg: #74cf86; --c-fruit: #ff8f78; --c-meat: #e59a74;
   --c-frozen: #7cc4f0; --c-snacks: #d9a37e; --c-drinks: #6cc2ea; --c-baking: #d8bd85; --c-clean: #b6a4f2; --c-other: #94c79c;
   --c-pantry: #d6c66e; --c-care: #f39cca;
@@ -301,19 +303,24 @@ html[dir="rtl"] .item { padding: 8px 16px 8px 4px; }
 }
 .clear-bought[hidden] { display: none; }
 
-/* The add bar sits at the bottom, in reach of the thumb */
+/* The add bar floats at the bottom as an island, in reach of the thumb (eliya, 2026-12-04).
+   Its corner is the inner corner plus its padding, so the field inside sits evenly. */
 .add-bar {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 8;
   display: flex;
+  align-items: center;
   gap: 8px;
-  max-width: 552px;
+  max-width: 528px;
   margin: 0 auto;
-  padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  background: var(--bg);
-  border-top: 1px solid var(--line);
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 8px);
+  box-shadow: var(--float-shadow);
 }
 .add-bar .icon-btn { width: 48px; height: 48px; }
 .add-field { position: relative; flex: 1; min-width: 0; }
@@ -321,8 +328,8 @@ html[dir="rtl"] .item { padding: 8px 16px 8px 4px; }
   width: 100%;
   height: 48px;
   border-radius: var(--radius);
-  border: 1.5px solid var(--line);
-  background: var(--surface);
+  border: 1.5px solid transparent;
+  background: var(--surface-dim);
   color: var(--text);
   padding: 0 16px;
   font-size: 17px;
@@ -629,10 +636,12 @@ html[data-theme="dark"] .primary-btn.danger-btn { color: #2a0e06; }
 .template-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .template-name { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
 .template-sub { font-size: 14px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.template-add { background: var(--accent); color: var(--accent-ink); flex: none; min-height: 44px; }
+.template-add { background: var(--accent); color: var(--accent-ink); flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.template-add:active { transform: scale(.97); }
 .delete-btn { background: none; border: none; color: var(--text-dim); width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; font-size: 16px; }
 
 /* Login, welcome, load error */
+.returning .login-box > :not(.login-logo) { visibility: hidden; }
 .login-screen { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px; width: 100%; }
 .login-box { width: 100%; max-width: 360px; text-align: center; }
 .login-logo { display: block; margin: 0 auto 16px; }
@@ -714,7 +723,7 @@ html[dir="rtl"] .update-bar { padding: 8px 16px 8px 8px; }
 .update-bar[hidden] { display: none; }
 .update-bar span { flex: 1; }
 .update-bar button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: var(--accent-ink); color: var(--accent); font-weight: 700; }
-.resort-bar { top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); gap: 8px; }
+.resort-bar { top: auto; bottom: calc(var(--bar-h) + 16px + env(safe-area-inset-bottom)); gap: 8px; }
 .update-bar .resort-later { background: none; color: var(--accent-ink); padding: 0 8px; text-decoration: underline; }
 
 .offline-bar {

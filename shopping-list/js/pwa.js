@@ -7,7 +7,7 @@ import { t } from './i18n.js';
 import { showToast } from './ui.js';
 
 // Must equal VERSION in sw.js (checked by tests/unit/release.test.mjs).
-export const APP_VERSION = '2026.12.04-4';
+export const APP_VERSION = '2026.12.04-5';
 
 const HOUR = 60 * 60 * 1000;
 let registration = null;

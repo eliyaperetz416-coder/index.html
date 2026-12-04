@@ -28,12 +28,23 @@ function showLoginError(err) {
   existingMsg.textContent = messageFor(err) + code;
 }
 
+// The "was signed in last time" hint read by js/boot.js.
+function rememberSignedIn(yes) {
+  try {
+    if (yes) localStorage.setItem('signedInBefore', '1');
+    else localStorage.removeItem('signedInBefore');
+  } catch { /* storage blocked: the sign-in screen just shows as before */ }
+}
+function stopWaiting() { document.documentElement.classList.remove('returning'); }
+
 let listening = false;
 function startAuthListener() {
   if (listening) return;
   listening = true;
   window.FB.onAuthChange((user) => {
     state.user = user;
+    rememberSignedIn(!!user);
+    stopWaiting();
     if (user) {
       loginScreen.style.display = 'none';
       appRoot.style.display = 'block';
@@ -61,12 +72,14 @@ export function connectFirebase() {
   if (!connecting) {
     connecting = import('./firebase.js')
       .then(() => { startAuthListener(); return true; })
-      .catch((err) => { console.error('Firebase failed to load:', err); return false; });
+      .catch((err) => { console.error('Firebase failed to load:', err); stopWaiting(); return false; });
   }
   return connecting;
 }
 
 export function initAuth() {
+  // Never wait on the logo for long: after a few seconds the sign-in button shows anyway.
+  setTimeout(stopWaiting, 6000);
   $('googleSignInBtn').addEventListener('click', async () => {
     clearLoginError();
     // Only await when Firebase is missing: with it loaded, sign-in starts synchronously

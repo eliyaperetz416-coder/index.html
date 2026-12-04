@@ -94,7 +94,7 @@ export default {
   templatesTitle: 'תבניות לרשימה',
   saveAsTemplateLabel: 'שמירת הרשימה כתבנית',
   templateNamePlaceholder: 'שם התבנית, למשל: קניות שבת',
-  addTemplateLabel: 'הוסף',
+  addTemplateLabel: 'הוספה',
   templateItemsFn: (n) => n === 1 ? 'פריט אחד' : `${n} פריטים`,
   savedTemplatesTitle: 'התבניות שלי',
   builtinTemplatesTitle: 'תבניות מוכנות',
