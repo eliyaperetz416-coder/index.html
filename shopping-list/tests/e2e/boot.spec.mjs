@@ -24,6 +24,7 @@ test('signed out: the logo gives way to the sign-in screen', async ({ page }) =>
   await createFirstList(page, 'יציאה');
   await page.click('#listPickerBtn');
   await page.click('#signOutBtn');
+  await expect(page.locator('#googleSignInBtn')).toBeVisible(); // signed out before reopening
   await page.reload();
   await expect(page.locator('#splash')).toHaveCount(0);
   await expect(page.locator('#googleSignInBtn')).toBeVisible();

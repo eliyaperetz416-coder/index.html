@@ -1,6 +1,6 @@
 // Test-only stand-in for the Firebase CDN modules: the real SDK, pointed at the
 // local emulators. Bundled by esbuild (see global-setup.mjs) and served in place
-// of https://www.gstatic.com/firebasejs/10.14.1/*.js, so index.html runs unchanged.
+// of https://www.gstatic.com/firebasejs/13.4.0/*.js, so index.html runs unchanged.
 import * as appMod from 'firebase/app';
 import * as authMod from 'firebase/auth';
 import * as fsMod from 'firebase/firestore';

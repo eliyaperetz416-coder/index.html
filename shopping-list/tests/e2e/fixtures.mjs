@@ -20,6 +20,13 @@ export const test = base.extend({
     await routeFirebase(context);
     await use(context);
   },
+  // Anything the page's Content-Security-Policy blocks fails the test.
+  page: async ({ page }, use) => {
+    const blocked = [];
+    page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) blocked.push(m.text()); });
+    await use(page);
+    expect(blocked, 'blocked by the Content-Security-Policy').toEqual([]);
+  },
 });
 
 export { expect };
