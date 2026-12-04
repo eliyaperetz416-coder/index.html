@@ -7,7 +7,7 @@ import { escapeHtml } from './html.js';
 import { showToast, messageFor } from './ui.js';
 import { confirmDialog, initConfirm } from './confirm.js';
 import { inviteUrl, parseJoinParam } from './codes.js';
-import { renameList, leaveList, deleteList, renewJoinCode, joinList } from './sync.js';
+import { renameList, leaveList, deleteList, renewJoinCode, joinList, removeMember } from './sync.js';
 
 const activeList = () => state.lists.find((l) => l.id === state.activeListId);
 
@@ -42,8 +42,12 @@ function renderListManage() {
   $('manageMembersLabel').textContent = dict.membersTitleFn(list.members.length);
   $('memberList').innerHTML = list.members.map((member) => {
     const badges = [member === list.ownerUid ? dict.ownerBadge : '', member === uid ? dict.youBadge : ''].filter(Boolean);
-    return `<li><span class="member-name">${escapeHtml(names[member] || dict.memberUnknown)}</span>${
-      badges.map((b) => `<span class="member-badge">${escapeHtml(b)}</span>`).join('')}</li>`;
+    const name = names[member] || dict.memberUnknown;
+    const remove = isOwner && member !== uid
+      ? `<button type="button" class="member-remove" data-uid="${escapeHtml(member)}" aria-label="${escapeHtml(dict.removeMemberFn(name))}">✕</button>`
+      : '';
+    return `<li><span class="member-name">${escapeHtml(name)}</span>${
+      badges.map((b) => `<span class="member-badge">${escapeHtml(b)}</span>`).join('')}${remove}</li>`;
   }).join('');
   // The owner cannot leave (the list would have no owner); they can delete it instead.
   $('leaveListBtn').hidden = isOwner;
@@ -149,6 +153,15 @@ export function initListManage() {
     const list = activeList();
     if (!list || !(await confirmDialog({ text: t().confirmNewCode, okLabel: t().newCodeLabel }))) return;
     await renewJoinCode(list.id);
+  });
+
+  $('memberList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('.member-remove');
+    const list = activeList();
+    if (!btn || !list) return;
+    const name = (list.memberNames || {})[btn.dataset.uid] || t().memberUnknown;
+    if (!(await confirmDialog({ text: t().confirmRemoveMemberFn(name), okLabel: t().removeMemberLabel, danger: true }))) return;
+    if (await removeMember(list.id, btn.dataset.uid)) showToast(t().memberRemovedFn(name));
   });
 
   $('leaveListBtn').addEventListener('click', async () => {

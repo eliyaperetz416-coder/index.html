@@ -499,6 +499,20 @@ export function leaveList(listId) {
     });
 }
 
+// The owner takes someone out of the list (eliya, 2026-12-04: "an intruder is already
+// in"). Their access ends at once; the join code is replaced too, so the code they know
+// no longer lets them back in. Returns true on success.
+export async function removeMember(listId, uid) {
+  if (!navigator.onLine) { showToast(t().renewNeedsNetwork); return false; }
+  try {
+    await FB().updateDoc(listRef(listId), { members: FB().arrayRemove(uid), [`memberNames.${uid}`]: FB().deleteField() });
+  } catch (err) {
+    reportWriteError(err);
+    return false;
+  }
+  return (await renewJoinCode(listId)) !== null;
+}
+
 const SUBCOLLECTIONS = ['items', 'history', 'joins', 'templates'];
 
 // Deletes a list for everyone: first everything inside it, then its join code, then the

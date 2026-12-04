@@ -2,9 +2,10 @@
 // directly or through other modules (static imports only), plus js/firebase.js and the
 // Firebase files it imports. index.html asks for all of them at once (modulepreload).
 import { readFileSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, join, normalize, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // also right on Windows
 const STATIC_IMPORT = /^\s*(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
 
 export function staticImports(start) {
@@ -17,7 +18,7 @@ export function staticImports(start) {
     for (const m of src.matchAll(STATIC_IMPORT)) {
       const spec = m[1] || m[2];
       if (/^https?:/.test(spec)) { external.add(spec); continue; }
-      walk(normalize(join(dirname(rel), spec)));
+      walk(posix.normalize(posix.join(posix.dirname(rel), spec)));
     }
   };
   walk(start);

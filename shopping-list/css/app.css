@@ -602,6 +602,8 @@ html[data-theme="dark"] .primary-btn.danger-btn { color: #2a0e06; }
 .member-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .member-list li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: var(--radius); background: var(--surface-dim); font-size: 15px; }
 .member-name { flex: 1; overflow-wrap: anywhere; }
+.member-remove { width: 44px; height: 44px; margin-inline-end: -12px; border: 0; border-radius: 50%; background: transparent; color: var(--text-dim); font-size: 18px; flex-shrink: 0; }
+.member-remove:active { background: var(--line); }
 .member-badge { font-size: 13px; font-weight: 500; padding: 2px 10px; border-radius: var(--pill); background: var(--accent); color: var(--accent-ink); }
 
 .confirm-overlay { z-index: 30; align-items: center; padding: 24px; }

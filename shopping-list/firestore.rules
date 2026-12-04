@@ -77,12 +77,28 @@ service cloud.firestore {
       function isOwner() { return signedIn() && resource.data.ownerUid == me(); }
       function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
-      // The only change to `members` a member may make: remove themselves (leave).
+      // The only change to `members` a member may make: remove themselves (leave). The
+      // owner may also remove one other member (see ownerRemovesOne).
       // The owner cannot leave their own list.
       function leavesAlone() {
         return !isOwner()
           && request.resource.data.members.toSet() == resource.data.members.toSet().difference([me()].toSet())
           && request.resource.data.members.size() == resource.data.members.size() - 1;
+      }
+
+      // The owner may take exactly one other person out of the list (someone who should
+      // not be in it any more), together with their name.
+      function removed() { return resource.data.members.toSet().difference(request.resource.data.members.toSet()); }
+      function ownerRemovesOne() {
+        return isOwner()
+          && removed().size() == 1
+          && !(me() in removed())
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0
+          && request.resource.data.members.size() == resource.data.members.size() - 1;
+      }
+      function namesOfRemovedOnly() {
+        return request.resource.data.memberNames is map
+          && request.resource.data.memberNames.diff(resource.data.get('memberNames', {})).affectedKeys().difference(removed()).size() == 0;
       }
 
       function migrated() { return resource.data.get('schemaVersion', 1) == 2; }
@@ -112,10 +128,10 @@ service cloud.firestore {
           && !changed().hasAny(['ownerUid', 'createdAt'])
           && migrationFlagOk()
           && (!changed().hasAny(['items', 'purchaseHistory']) || !migrated())
-          && (!changed().hasAny(['members']) || leavesAlone())
+          && (!changed().hasAny(['members']) || leavesAlone() || ownerRemovesOne())
           && (!changed().hasAny(['code']) || (isOwner() && validCode(request.resource.data.code)))
           && (!changed().hasAny(['name']) || validName(request.resource.data.name))
-          && (!changed().hasAny(['memberNames']) || ownNameOnly())
+          && (!changed().hasAny(['memberNames']) || ownNameOnly() || (ownerRemovesOne() && namesOfRemovedOnly()))
           && (!changed().hasAny(['items']) || smallList(request.resource.data.items))
           && (!changed().hasAny(['purchaseHistory']) || smallList(request.resource.data.purchaseHistory));
       }
