@@ -3,6 +3,9 @@ import { test, expect, resetEmulators, createFirstList, addItem, putItems, serve
 test.beforeEach(async () => { await resetEmulators(); });
 
 async function swipe(page, rowLocator, dx) {
+  // Rows glide to a new place after a change; a finger lands where the row ends up.
+  await page.waitForFunction(() => document.getAnimations()
+    .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
   const box = await rowLocator.boundingBox();
   const y = box.y + box.height / 2;
   // start on the name (not on a button that swipes ignore)

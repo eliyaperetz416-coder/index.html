@@ -48,6 +48,7 @@ function renderItemCard(item, memberNames) {
   // The row sits on top of a green / red layer that a swipe uncovers (see swipe.js).
   const wrap = document.createElement('div');
   wrap.className = 'item-swipe';
+  wrap.dataset.id = item.id;
   wrap.innerHTML = `<div class="swipe-bg" aria-hidden="true"><span class="swipe-tick">${uiIcon('check')}</span><span class="swipe-trash">${uiIcon('trash')}</span></div>`;
   wrap.appendChild(el);
   return wrap;
@@ -106,7 +107,38 @@ function updateClearBought(boughtCount) {
 
 // The list: one group per aisle with what is still to buy (urgent first), then
 // everything already in the cart. Any group folds with a tap on its heading.
+// Smooth changes (eliya, 2026-12-04): the list is drawn again after every change, so
+// rows remember where they were and glide to their new place; new rows fade in.
+// Not on the first drawing of a list, and not for people who asked for less motion.
+let drawnList = null;
+const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+
+function positions() {
+  const out = new Map();
+  for (const el of listEl.querySelectorAll('.item-swipe[data-id], .cat-group[data-group] > .cat-header')) {
+    out.set(el.dataset.id ?? `group:${el.parentElement.dataset.group}`, el.getBoundingClientRect().top);
+  }
+  return out;
+}
+
+function glide(before) {
+  if (!before.size || calm?.matches || typeof Element.prototype.animate !== 'function') return;
+  const settle = 'cubic-bezier(.22, 1, .36, 1)';
+  for (const el of listEl.querySelectorAll('.item-swipe[data-id], .cat-group[data-group] > .cat-header')) {
+    const key = el.dataset.id ?? `group:${el.parentElement.dataset.group}`;
+    const top = el.getBoundingClientRect().top;
+    if (!before.has(key)) {
+      el.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: settle });
+      continue;
+    }
+    const dy = before.get(key) - top;
+    if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 300, easing: settle });
+  }
+}
+
 export function render() {
+  const before = drawnList === state.activeListId ? positions() : new Map();
+  drawnList = state.activeListId;
   listEl.innerHTML = '';
   const total = state.items.length;
   const bought = state.items.filter((i) => i.bought);
@@ -144,6 +176,7 @@ export function render() {
     }));
   }
   state.justTicked = null;
+  glide(before);
 }
 
 export function updateHeaderForList(name) {

@@ -5,7 +5,7 @@
 // checks they match and that every app file is listed below). The new worker downloads
 // the new files and waits; the app then shows "a new version is ready" with an install
 // button, which tells the waiting worker to take over.
-const VERSION = '2026.12.04-5';
+const VERSION = '2026.12.04-6';
 const CACHE = `shopping-list-${VERSION}`;
 
 const APP_FILES = [
@@ -86,12 +86,21 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-// Only this app's own files are served from the copy. Firebase, Google sign-in and the
+// This app's own files and the Firebase code are served from the copy. Google sign-in and the
 // database go straight to the network (Firestore keeps its own offline copy).
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // The Firebase code itself never changes for a version number, so it is kept once
+  // used: opening the app then waits for no download (eliya, 2026-12-04: "faster").
+  if (url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((cache) => cache.put(req, copy)); }
+      return res;
+    })));
+    return;
+  }
   if (url.origin !== self.location.origin || url.pathname.startsWith('/__/')) return;
 
   if (req.mode === 'navigate') {

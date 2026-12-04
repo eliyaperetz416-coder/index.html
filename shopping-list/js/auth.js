@@ -65,17 +65,26 @@ function startAuthListener() {
 // signed-in user. Resolves to false when it could not be loaded (usually: no
 // connection). The browser remembers a failed module download until the page is
 // reloaded, so a retry means reloading (see the sign-in button below).
-let connecting = null;
+let loading = null;
 let explainedLoadFailure = false;
+function loadFirebase() {
+  loading ??= import('./firebase.js')
+    .then(() => true)
+    .catch((err) => { console.error('Firebase failed to load:', err); stopWaiting(); return false; });
+  return loading;
+}
+
+// Starts the download right away, while the rest of the app gets ready; who is signed
+// in is only acted on after connectFirebase().
+export function preloadFirebase() { loadFirebase(); }
+
 export function connectFirebase() {
   if (window.FB) { startAuthListener(); return Promise.resolve(true); }
-  if (!connecting) {
-    connecting = import('./firebase.js')
-      .then(() => { startAuthListener(); return true; })
-      .catch((err) => { console.error('Firebase failed to load:', err); stopWaiting(); return false; });
-  }
-  return connecting;
+  return loadFirebase().then((ok) => { if (ok) startAuthListener(); return ok; });
 }
+
+// Registered when this file loads, so an error from Firebase starting up is never missed.
+window.addEventListener('firebase-auth-error', (e) => showLoginError(e.detail));
 
 export function initAuth() {
   // Never wait on the logo for long: after a few seconds the sign-in button shows anyway.
@@ -94,8 +103,6 @@ export function initAuth() {
     }
     window.FB.signInWithGoogle().catch(showLoginError);
   });
-
-  window.addEventListener('firebase-auth-error', (e) => showLoginError(e.detail));
 
   $('signOutBtn').addEventListener('click', () => {
     window.FB.signOutUser();

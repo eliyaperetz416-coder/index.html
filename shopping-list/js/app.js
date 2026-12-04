@@ -14,13 +14,14 @@ import { initListManage, captureInvite } from './list-manage.js';
 import { initTemplatesUi } from './templates-ui.js';
 import { initSettings, applyTheme, applyLanguage } from './settings.js';
 import { initListUi } from './lists-ui.js';
-import { initAuth, connectFirebase } from './auth.js';
+import { initAuth, connectFirebase, preloadFirebase } from './auth.js';
 import { cleanupStaleBoughtItems, publishMyName } from './sync.js';
 import { initProfile } from './profile.js';
 import { initConnection } from './connection.js';
 import { initResortBar } from './resort-ui.js';
 
 async function main() {
+  preloadFirebase(); // downloads while the language and screens get ready
   // First, so that even if something below fails, a fixed version can still arrive.
   initPwa();
   initResortBar();
