@@ -27,7 +27,21 @@ const firebaseConfig = {
 // (the real app and its preview copies) the app's own address is used for it.
 // (Approved by eliya, 2026-12-03.) Elsewhere, e.g. local tests, the default stays.
 const onFirebaseHosting = /\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
-const fbApp = initializeApp(onFirebaseHosting ? { ...firebaseConfig, authDomain: location.hostname } : firebaseConfig);
+
+// The test copy (eliya, 2026-12-04): its own empty Firebase project, so trying new versions
+// never touches real people's lists. Used only when the app is opened from its address.
+const testConfig = {
+  apiKey: "AIzaSyAqhRorFrCKd_VW2yKETGEO_A-AxiHcqMc",
+  authDomain: "shoppinglistapp-4c2f1.firebaseapp.com",
+  projectId: "shoppinglistapp-4c2f1",
+  storageBucket: "shoppinglistapp-4c2f1.firebasestorage.app",
+  messagingSenderId: "1047155280003",
+  appId: "1:1047155280003:web:d645cc98265bc7935e33b6",
+};
+export const IS_TEST_COPY = location.hostname.startsWith('shoppinglistapp-4c2f1');
+const chosenConfig = IS_TEST_COPY ? testConfig : firebaseConfig;
+if (IS_TEST_COPY) document.title = `ניסיון · ${document.title}`;
+const fbApp = initializeApp(onFirebaseHosting ? { ...chosenConfig, authDomain: location.hostname } : chosenConfig);
 const auth = getAuth(fbApp);
 // Keep a copy of the data on the device (IndexedDB), so the app keeps working without a
 // connection and syncs when it comes back. Shared between open tabs.
