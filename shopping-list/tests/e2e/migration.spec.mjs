@@ -62,3 +62,22 @@ test('if an old code is already used by another list, the old list gets a new co
   await expect(page.locator('#headerTitle')).toContainText('רשימה ישנה');
   await expect.poll(async () => (await readListDoc(page, 'mine')).code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
 });
+
+test('someone who used the previous version gets the questions on the first open after the update, then sees the list', async ({ page }) => {
+  await page.goto('/');
+  await signInAs(page, 'u-veteran', 'veteran@example.com', { answerQuestions: false });
+  await createOldStyleList(page, 'vetList', 'QW7E2R');
+  await page.evaluate(() => localStorage.setItem('activeListId', 'vetList'));
+  await page.reload();
+  await expect(page.locator('#profileOverlay')).toHaveClass(/show/);
+  await page.fill('#profileName', 'ותיק');
+  await page.check('#profileConsent');
+  await page.click('#profileSaveBtn');
+  await expect(page.locator('#profileOverlay')).not.toHaveClass(/show/);
+  await expect(page.locator('#headerTitle')).toContainText('רשימה ישנה');
+  await expect(page.locator('.item-name')).toHaveText(['חלב']);
+  await page.reload();
+  await expect(page.locator('.item-name')).toHaveText(['חלב']);
+  await page.waitForTimeout(800);
+  await expect(page.locator('#profileOverlay')).not.toHaveClass(/show/);
+});
