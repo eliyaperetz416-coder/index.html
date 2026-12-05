@@ -1,7 +1,7 @@
 // Offline: network first (so updates arrive), cache as the fallback.
 // Feature threads: you don't need to list your files; anything fetched once is cached.
 // Bump CACHE when you want old caches dropped.
-const CACHE = 'habits-v1';
+const CACHE = 'habits-v2';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './css/tokens.css', './css/app.css', './css/habits.css',
@@ -32,4 +32,14 @@ self.addEventListener('fetch', (e) => {
     if (r.ok && r.type === 'basic') { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); }
     return r;
   }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html'))));
+});
+
+// Reminders (features/reminders): tapping a notification opens or focuses the journal.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => c.url.startsWith(self.registration.scope));
+    return open ? open.focus() : self.clients.openWindow(url);
+  }));
 });
