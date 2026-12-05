@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d7f46">
+<title>רשימת קניות עברה לכתובת חדשה</title>
+<link rel="icon" href="/icon.svg">
+<style>
+  :root { --bg:#fbf7ef; --surface:#fff; --text:#1d2a1f; --dim:#566459; --accent:#1d7f46; --ink:#fff; --line:#e6dfd0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121c16; --surface:#1b2820; --text:#f1eee5; --dim:#a8b4aa; --accent:#5cc98a; --ink:#0b1a11; --line:#2a3a30; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    display: grid; place-items: center;
+    padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    overscroll-behavior: none;
+  }
+  main {
+    width: 100%; max-width: 420px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 22px; padding: 32px 24px 28px;
+    text-align: center; box-shadow: 0 12px 32px rgb(0 0 0 / .08);
+  }
+  img { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { font-size: 1.5rem; margin: 18px 0 10px; line-height: 1.3; }
+  p { color: var(--dim); font-size: 1.02rem; line-height: 1.6; margin: 0 0 12px; }
+  a.go {
+    display: block; margin-top: 22px; padding: 16px; border-radius: 999px;
+    background: var(--accent); color: var(--ink); text-decoration: none;
+    font-weight: 700; font-size: 1.1rem;
+  }
+  a.go:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  .addr { direction: ltr; display: inline-block; font-size: .92rem; margin-top: 14px; color: var(--dim); }
+</style>
+</head>
+<body>
+<main role="alertdialog" aria-labelledby="t" aria-describedby="d">
+  <img src="/icon.svg" alt="">
+  <h1 id="t">האפליקציה האמיתית עלתה!</h1>
+  <p id="d">זו הייתה גרסת ניסיון, והיא נסגרה. הרשימות שלכם מחכות באפליקציה האמיתית, בדיוק כמו שהיו.</p>
+  <p>אם הוספתם את גרסת הניסיון למסך הבית, אפשר למחוק אותה ולהוסיף במקומה את האפליקציה החדשה.</p>
+  <a class="go" href="https://shopping-list-app-2fa25.web.app/">לפתוח את האפליקציה</a>
+  <span class="addr">shopping-list-app-2fa25.web.app</span>
+</main>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>
