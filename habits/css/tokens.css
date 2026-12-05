@@ -1,0 +1,81 @@
+/* Design tokens. Themes = appearance (light/dark) x ink x paper x texture.
+   Components only use the semantic variables at the bottom (--paper, --ink, --card ...). */
+
+:root {
+  /* raw ink colours */
+  --ink-ink: #23211e;
+  --ink-sepia: #5b3a24;
+  --ink-indigo: #2a3266;
+  --ink-oxblood: #5e1b20;
+
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+
+  --r-card: 20px;
+  --r-btn: 999px;
+  --gap: 14px;
+  --tabbar-h: 68px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---- ink choice ---- */
+:root, [data-ink="ink"] { --ink-raw: var(--ink-ink); }
+[data-ink="sepia"] { --ink-raw: var(--ink-sepia); }
+[data-ink="indigo"] { --ink-raw: var(--ink-indigo); }
+[data-ink="oxblood"] { --ink-raw: var(--ink-oxblood); }
+
+/* ---- paper choice (light) ---- */
+:root, [data-paper="cream"] { --paper-raw: #f4f0e7; --paper-dark: #1d1c1a; }
+[data-paper="parchment"] { --paper-raw: #efe2c6; --paper-dark: #211d16; }
+[data-paper="slate"] { --paper-raw: #dfe2e6; --paper-dark: #1a1c20; }
+[data-paper="sage"] { --paper-raw: #dde4d6; --paper-dark: #1a1e19; }
+[data-paper="charcoal"] { --paper-raw: #e9e6df; --paper-dark: #2a2a2c; }
+
+/* ---- semantic tokens: light ---- */
+:root, [data-mode="light"] {
+  --paper: var(--paper-raw);
+  --ink: var(--ink-raw);
+  --accent: var(--ink-raw);
+  --on-accent: var(--paper-raw);
+  --ink-soft: color-mix(in oklab, var(--ink) 62%, var(--paper));
+  --ink-faint: color-mix(in oklab, var(--ink) 30%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 14%, var(--paper));
+  --card: color-mix(in oklab, var(--paper) 70%, white);
+  --card-2: color-mix(in oklab, var(--ink) 6%, var(--paper));
+  --shadow: 0 1px 0 color-mix(in oklab, var(--ink) 6%, transparent), 0 8px 24px -14px color-mix(in oklab, var(--ink) 35%, transparent);
+  --texture-ink: color-mix(in oklab, var(--ink) 7%, transparent);
+  color-scheme: light;
+}
+
+/* ---- semantic tokens: dark ("the page turns down") ---- */
+[data-mode="dark"] {
+  --paper: var(--paper-dark);
+  --ink: #ece6da;
+  --accent: color-mix(in oklab, var(--ink-raw) 35%, #efe9dd);
+  --on-accent: var(--paper-dark);
+  --ink-soft: color-mix(in oklab, var(--ink) 60%, var(--paper));
+  --ink-faint: color-mix(in oklab, var(--ink) 28%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 14%, var(--paper));
+  --card: color-mix(in oklab, var(--paper) 88%, white);
+  --card-2: color-mix(in oklab, var(--paper) 80%, white);
+  --shadow: 0 10px 26px -16px #000;
+  --texture-ink: color-mix(in oklab, var(--ink) 7%, transparent);
+  color-scheme: dark;
+}
+
+/* ---- page textures (drawn with a mask so they take the ink colour in any mode) ---- */
+[data-texture="hex"] body::before, [data-texture="lined"] body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--texture-ink);
+}
+[data-texture="hex"] body::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l12.1 7v14L14 28 1.9 21V7zM14 28v20.5M1.9 7L-10 0M26.1 7L38 0' fill='none' stroke='black' stroke-width='.8'/%3E%3C/svg%3E") 0 0 / 28px 48.5px repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l12.1 7v14L14 28 1.9 21V7zM14 28v20.5M1.9 7L-10 0M26.1 7L38 0' fill='none' stroke='black' stroke-width='.8'/%3E%3C/svg%3E") 0 0 / 28px 48.5px repeat;
+}
+[data-texture="lined"] body::before {
+  -webkit-mask: repeating-linear-gradient(to bottom, transparent 0 31px, black 31px 32px);
+  mask: repeating-linear-gradient(to bottom, transparent 0 31px, black 31px 32px);
+}

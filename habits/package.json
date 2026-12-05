@@ -1,0 +1,9 @@
+{
+  "name": "habits-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/e2e/phone.mjs"
+  }
+}

@@ -1,0 +1,88 @@
+/* Plan tab. Only uses the shared tokens (--paper --ink --accent --card --line ...). */
+
+.plan-head { margin-bottom: 14px; }
+.plan-title { text-align: left; }
+.plan-title:active { opacity: .7; }
+.plan-head .day-nav { align-items: center; }
+.plan-head .p-today { height: 30px; padding: 0 12px; font-size: 14px; }
+.plan-seg { margin-bottom: 16px; }
+
+/* quick add */
+.plan-add { display: flex; gap: 10px; align-items: center; }
+.plan-add .input { flex: 1; min-width: 0; }
+.plan-add .pill-btn.round { width: 46px; height: 46px; background: var(--accent); color: var(--on-accent); flex: none; }
+.plan-sum { margin: 10px 2px 0; font-style: italic; }
+.plan-hint { margin-top: -6px; }
+
+/* check button (smaller than the habit card's) */
+.p-check { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 1.5px solid var(--ink-faint); display: grid; place-items: center; color: transparent; transition: transform .15s var(--ease), background .2s; }
+.p-check .ico { width: 16px; height: 16px; stroke-width: 2.4; }
+.p-check.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.p-check:active { transform: scale(.9); }
+
+.p-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-soft); font-style: italic; }
+.p-chip .ico { width: 14px; height: 14px; }
+
+/* anytime list */
+.p-row { padding: 10px 14px; }
+.p-row-body { flex: 1; min-width: 0; text-align: left; display: grid; gap: 2px; }
+.p-row-body .t { font-size: 17px; overflow-wrap: anywhere; }
+.p-row.done .t, .tl-task.done .t, .p-wline.done .tt { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--ink-soft); }
+
+/* timeline, to scale */
+.tl { position: relative; padding: 0; overflow: hidden; }
+.tl-hour { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); text-align: left; padding: 0; display: block; }
+.tl-hour:first-child { border-top: 0; }
+.tl-hour span { position: absolute; left: 10px; top: 4px; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.tl-hour:active { background: var(--card-2); }
+.tl-past { position: absolute; left: 0; right: 0; top: 0; pointer-events: none;
+  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--ink) 7%, transparent) 0 1px, transparent 1px 7px), color-mix(in oklab, var(--ink) 4%, transparent); }
+.tl-now { position: absolute; left: 50px; right: 0; height: 0; border-top: 1.5px solid var(--accent); pointer-events: none; z-index: 2; }
+.tl-now i { position: absolute; left: -5px; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.tl-lane { position: absolute; left: 56px; right: 8px; top: 0; bottom: 0; pointer-events: none; }
+.tl-task {
+  position: absolute; pointer-events: auto;
+  left: calc(var(--col) * (100% / var(--cols))); width: calc(100% / var(--cols) - 4px);
+  margin-top: 1.5px; display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px;
+  border-radius: 8px; background: var(--card); border: 1px solid var(--line); padding-left: 10px; background-image: linear-gradient(90deg, var(--accent) 0 3px, transparent 3px);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.tl-task.small { align-items: center; padding: 2px 8px 2px 10px; }
+.tl-task.small .p-check { width: 22px; height: 22px; }
+.tl-task.small .p-check .ico { width: 13px; height: 13px; }
+.tl-task.done { background-color: var(--card-2); background-image: linear-gradient(90deg, var(--ink-faint) 0 3px, transparent 3px); box-shadow: none; }
+.tl-body { flex: 1; min-width: 0; text-align: left; display: grid; gap: 1px; align-content: start; }
+.tl-task.small .tl-body { display: flex; gap: 8px; align-items: baseline; }
+.tl-body .t { font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-body .m { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-task.small .tl-body .t { flex: 0 1 auto; min-width: 0; }
+
+/* week */
+.p-wday { display: flex; gap: 14px; text-align: left; align-items: flex-start; padding: 12px 14px; width: 100%; }
+.p-wday.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.p-wday.past { background: color-mix(in oklab, var(--card) 60%, var(--card-2)); }
+.p-wdate { display: grid; justify-items: center; width: 42px; flex: none; }
+.p-wdate .eyebrow { letter-spacing: .18em; }
+.p-wdate .num { font-family: var(--font-display); font-size: 26px; line-height: 1.1; }
+.p-wlist { flex: 1; min-width: 0; display: grid; gap: 4px; padding-top: 3px; }
+.p-wline { display: flex; gap: 8px; align-items: baseline; font-size: 15px; min-width: 0; }
+.p-wline i { width: 8px; height: 9px; flex: none; align-self: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--ink-faint); }
+.p-wline.done i { background: var(--accent); }
+.p-wline .tm { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 36px; }
+.p-wline .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* month */
+.p-month { padding: 12px 10px; }
+.p-mhead, .p-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.p-mhead span { text-align: center; font-size: 12px; color: var(--ink-soft); letter-spacing: .1em; padding-bottom: 6px; }
+.p-mday { aspect-ratio: 1 / 1.15; border-radius: 12px; display: grid; grid-template-rows: auto 1fr; justify-items: center; padding: 6px 2px 4px; gap: 2px; min-width: 0; }
+.p-mday .n { font-size: 16px; font-variant-numeric: tabular-nums; }
+.p-mday .dots { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px; max-width: 34px; }
+.p-mday .dots i { width: 7px; height: 8px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--ink-faint); }
+.p-mday .dots i.on { background: var(--accent); }
+.p-mday.past { background: var(--card-2); }
+.p-mday.out { opacity: .35; }
+.p-mday.today .n { font-weight: 700; color: var(--accent); }
+.p-mday.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.p-mday.sel:not(.today) { box-shadow: inset 0 0 0 1px var(--ink-faint); }
+.p-mday:active { transform: scale(.95); }
