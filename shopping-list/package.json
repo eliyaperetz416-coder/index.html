@@ -1,0 +1,19 @@
+{
+  "name": "shopping-list-dev",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only tooling (tests, emulators). Nothing here is deployed to Hosting.",
+  "scripts": {
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "emulators": "firebase emulators:exec --only auth,firestore --project demo-shopping-list",
+    "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-shopping-list \"playwright test -c tests/e2e/playwright.config.mjs\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-shopping-list \"node --test tests/rules/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "@playwright/test": "^1.64.1",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.4.0",
+    "firebase-tools": "^15.34.1"
+  }
+}

@@ -1,0 +1,778 @@
+[
+[
+"2% milk",
+"dairy"
+],
+[
+"dozen eggs",
+"dairy"
+],
+[
+"shredded mozzarella",
+"dairy"
+],
+[
+"sharp cheddar",
+"dairy"
+],
+[
+"parmesan cheese",
+"dairy"
+],
+[
+"greek yogurt vanilla",
+"dairy"
+],
+[
+"unsalted butter",
+"dairy"
+],
+[
+"heavy whipping cream",
+"dairy"
+],
+[
+"sour cream",
+"dairy"
+],
+[
+"cream cheese",
+"dairy"
+],
+[
+"oat milk",
+"dairy"
+],
+[
+"almond milk unsweetened",
+"dairy"
+],
+[
+"tofu firm",
+"dairy"
+],
+[
+"hummus",
+"dairy"
+],
+[
+"cottage cheese",
+"dairy"
+],
+[
+"half and half",
+"dairy"
+],
+[
+"coffee creamer",
+"dairy"
+],
+[
+"sourdough loaf",
+"bakery"
+],
+[
+"whole wheat bread",
+"bakery"
+],
+[
+"bagels",
+"bakery"
+],
+[
+"hot dog buns",
+"bakery"
+],
+[
+"hamburger buns",
+"bakery"
+],
+[
+"flour tortillas",
+"bakery"
+],
+[
+"pita bread",
+"bakery"
+],
+[
+"croissants",
+"bakery"
+],
+[
+"birthday cake",
+"bakery"
+],
+[
+"english muffins",
+"bakery"
+],
+[
+"blueberry muffins",
+"bakery"
+],
+[
+"dinner rolls",
+"bakery"
+],
+[
+"tomatoes",
+"veg"
+],
+[
+"cherry tomatoes",
+"veg"
+],
+[
+"2 cucumbers",
+"veg"
+],
+[
+"romaine lettuce",
+"veg"
+],
+[
+"carrots",
+"veg"
+],
+[
+"yellow onions",
+"veg"
+],
+[
+"red bell peppers",
+"veg"
+],
+[
+"potatoes 5lb",
+"veg"
+],
+[
+"sweet potatoes",
+"veg"
+],
+[
+"garlic",
+"veg"
+],
+[
+"broccoli",
+"veg"
+],
+[
+"baby spinach",
+"veg"
+],
+[
+"mushrooms",
+"veg"
+],
+[
+"fresh basil",
+"veg"
+],
+[
+"cilantro",
+"veg"
+],
+[
+"green beans",
+"veg"
+],
+[
+"corn on the cob",
+"veg"
+],
+[
+"ginger root",
+"veg"
+],
+[
+"jalapenos",
+"veg"
+],
+[
+"avocados",
+"fruit"
+],
+[
+"bananas",
+"fruit"
+],
+[
+"apples",
+"fruit"
+],
+[
+"honeycrisp apples",
+"fruit"
+],
+[
+"lemons",
+"fruit"
+],
+[
+"strawberries",
+"fruit"
+],
+[
+"blueberries",
+"fruit"
+],
+[
+"oranges",
+"fruit"
+],
+[
+"mango",
+"fruit"
+],
+[
+"clementines",
+"fruit"
+],
+[
+"chicken breasts",
+"meat"
+],
+[
+"chicken thighs boneless",
+"meat"
+],
+[
+"ground beef 80/20",
+"meat"
+],
+[
+"bacon",
+"meat"
+],
+[
+"salmon fillets",
+"meat"
+],
+[
+"pork chops",
+"meat"
+],
+[
+"deli turkey",
+"meat"
+],
+[
+"shrimp",
+"meat"
+],
+[
+"italian sausage",
+"meat"
+],
+[
+"hot dogs",
+"meat"
+],
+[
+"rotisserie chicken",
+"meat"
+],
+[
+"ground turkey",
+"meat"
+],
+[
+"lamb chops",
+"meat"
+],
+[
+"ice cream",
+"frozen"
+],
+[
+"vanilla ice cream",
+"frozen"
+],
+[
+"frozen pizza",
+"frozen"
+],
+[
+"frozen peas",
+"frozen"
+],
+[
+"frozen berries",
+"frozen"
+],
+[
+"fish sticks",
+"frozen"
+],
+[
+"chicken nuggets",
+"frozen"
+],
+[
+"french fries",
+"frozen"
+],
+[
+"popsicles",
+"frozen"
+],
+[
+"puff pastry",
+"frozen"
+],
+[
+"frozen waffles",
+"frozen"
+],
+[
+"bag of ice",
+"frozen"
+],
+[
+"frozen mixed vegetables",
+"frozen"
+],
+[
+"spaghetti",
+"pantry"
+],
+[
+"penne pasta",
+"pantry"
+],
+[
+"basmati rice",
+"pantry"
+],
+[
+"quinoa",
+"pantry"
+],
+[
+"black beans",
+"pantry"
+],
+[
+"chickpeas",
+"pantry"
+],
+[
+"canned tuna",
+"pantry"
+],
+[
+"diced tomatoes",
+"pantry"
+],
+[
+"tomato paste",
+"pantry"
+],
+[
+"pasta sauce",
+"pantry"
+],
+[
+"peanut butter",
+"pantry"
+],
+[
+"strawberry jam",
+"pantry"
+],
+[
+"cereal",
+"pantry"
+],
+[
+"granola",
+"pantry"
+],
+[
+"ketchup",
+"pantry"
+],
+[
+"dijon mustard",
+"pantry"
+],
+[
+"soy sauce",
+"pantry"
+],
+[
+"chicken broth",
+"pantry"
+],
+[
+"maple syrup",
+"pantry"
+],
+[
+"nutella",
+"pantry"
+],
+[
+"baby formula",
+"pantry"
+],
+[
+"ramen noodles",
+"pantry"
+],
+[
+"pickles",
+"pantry"
+],
+[
+"salsa",
+"pantry"
+],
+[
+"mac and cheese",
+"pantry"
+],
+[
+"breadcrumbs",
+"pantry"
+],
+[
+"coconut milk",
+"pantry"
+],
+[
+"all purpose flour",
+"baking"
+],
+[
+"sugar",
+"baking"
+],
+[
+"brown sugar",
+"baking"
+],
+[
+"baking soda",
+"baking"
+],
+[
+"baking powder",
+"baking"
+],
+[
+"vanilla extract",
+"baking"
+],
+[
+"chocolate chips",
+"baking"
+],
+[
+"baking chocolate",
+"baking"
+],
+[
+"olive oil",
+"baking"
+],
+[
+"vegetable oil",
+"baking"
+],
+[
+"balsamic vinegar",
+"baking"
+],
+[
+"salt",
+"baking"
+],
+[
+"black pepper",
+"baking"
+],
+[
+"cinnamon",
+"baking"
+],
+[
+"cocoa powder",
+"baking"
+],
+[
+"powdered sugar",
+"baking"
+],
+[
+"potato chips",
+"snacks"
+],
+[
+"tortilla chips",
+"snacks"
+],
+[
+"doritos",
+"snacks"
+],
+[
+"pretzels",
+"snacks"
+],
+[
+"chocolate chip cookies",
+"snacks"
+],
+[
+"oreos",
+"snacks"
+],
+[
+"crackers",
+"snacks"
+],
+[
+"dark chocolate bar",
+"snacks"
+],
+[
+"gummy bears",
+"snacks"
+],
+[
+"almonds",
+"snacks"
+],
+[
+"trail mix",
+"snacks"
+],
+[
+"raisins",
+"snacks"
+],
+[
+"granola bars",
+"snacks"
+],
+[
+"chewing gum",
+"snacks"
+],
+[
+"sunflower seeds",
+"snacks"
+],
+[
+"sparkling water",
+"drinks"
+],
+[
+"bottled water 24 pack",
+"drinks"
+],
+[
+"orange juice",
+"drinks"
+],
+[
+"coke zero",
+"drinks"
+],
+[
+"diet coke",
+"drinks"
+],
+[
+"beer",
+"drinks"
+],
+[
+"red wine",
+"drinks"
+],
+[
+"ground coffee",
+"drinks"
+],
+[
+"coffee beans",
+"drinks"
+],
+[
+"green tea",
+"drinks"
+],
+[
+"hot chocolate",
+"drinks"
+],
+[
+"chocolate milk",
+"drinks"
+],
+[
+"gatorade",
+"drinks"
+],
+[
+"red bull",
+"drinks"
+],
+[
+"tea bags",
+"drinks"
+],
+[
+"shampoo",
+"care"
+],
+[
+"toothpaste",
+"care"
+],
+[
+"toothbrush",
+"care"
+],
+[
+"deodorant",
+"care"
+],
+[
+"razors",
+"care"
+],
+[
+"diapers size 4",
+"care"
+],
+[
+"baby wipes",
+"care"
+],
+[
+"tampons",
+"care"
+],
+[
+"pads",
+"care"
+],
+[
+"sunscreen spf 50",
+"care"
+],
+[
+"ibuprofen",
+"care"
+],
+[
+"band aids",
+"care"
+],
+[
+"vitamins",
+"care"
+],
+[
+"body wash",
+"care"
+],
+[
+"tylenol",
+"care"
+],
+[
+"dish soap",
+"clean"
+],
+[
+"laundry detergent",
+"clean"
+],
+[
+"bleach",
+"clean"
+],
+[
+"toilet paper",
+"clean"
+],
+[
+"paper towels",
+"clean"
+],
+[
+"trash bags",
+"clean"
+],
+[
+"aluminum foil",
+"clean"
+],
+[
+"plastic wrap",
+"clean"
+],
+[
+"parchment paper",
+"clean"
+],
+[
+"batteries AA",
+"clean"
+],
+[
+"light bulbs",
+"clean"
+],
+[
+"dishwasher pods",
+"clean"
+],
+[
+"soap",
+"clean"
+],
+[
+"air freshener",
+"clean"
+],
+[
+"phone charger",
+"other"
+],
+[
+"birthday card",
+"other"
+],
+[
+"stamps",
+"other"
+],
+[
+"socks",
+"other"
+],
+[
+"printer ink",
+"other"
+],
+[
+"dog leash",
+"other"
+],
+[
+"screwdriver",
+"other"
+],
+[
+"umbrella",
+"other"
+]
+]
