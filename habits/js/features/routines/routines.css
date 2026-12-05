@@ -1,0 +1,104 @@
+/* Routines feature. Uses only the shared tokens (--paper --ink --accent --card ...). */
+
+/* ---- card row on the habits tab */
+.rt-card-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--card-2); }
+.rt-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.rt-card-text b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-card-btn { height: 34px; padding: 0 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14.5px; flex: none; }
+.rt-card-btn:active { transform: scale(.95); }
+.habit.inverse .rt-card-row { background: color-mix(in oklab, var(--paper) 12%, var(--ink)); }
+.habit.inverse .rt-card-btn { background: var(--paper); color: var(--ink); }
+
+/* ---- lists of steps */
+.rt-list { list-style: none; margin: 0; padding: 4px 14px; counter-reset: rt; }
+.rt-list li { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; counter-increment: rt; }
+.rt-list li + li { border-top: 1px solid var(--line); }
+.rt-list li::before { content: counter(rt); font-style: italic; color: var(--ink-soft); min-width: 14px; }
+.rt-list.plain { padding: 4px 0; margin: 6px 0 10px; }
+.rt-list .grow, .rt-editor-field .grow { flex: 1; min-width: 0; }
+.rt-empty p { margin: 0 0 12px; }
+
+/* ---- habit editor field */
+.rt-editor-field { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--card-2); }
+
+/* ---- routine editor sheet */
+.rt-step { padding: 12px; display: grid; gap: 10px; }
+.rt-step-head { display: flex; align-items: center; gap: 10px; }
+.rt-num { font-style: italic; color: var(--ink-soft); width: 16px; text-align: center; }
+.rt-step .seg button { font-size: 14px; height: 34px; }
+.rt-time { display: flex; gap: 10px; }
+.rt-time label { flex: 1; display: flex; align-items: center; gap: 6px; }
+.rt-time .input { text-align: center; }
+.rt-mode-hint { margin: 0 2px; }
+.rt-step-tools { display: flex; gap: 8px; align-items: center; }
+.rt-step-tools .icon-btn { width: 34px; height: 34px; box-shadow: none; background: var(--card-2); }
+.rt-step-tools .icon-btn:disabled { opacity: .35; }
+.rt-step-tools .rt-remove { margin-left: auto; }
+.rt-add { width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rt-add .ico { width: 18px; height: 18px; }
+.rt-field-hint { display: block; margin-top: 6px; }
+select.input { appearance: none; -webkit-appearance: none; color: var(--ink); }
+
+/* ---- intro + done pages */
+.rt-intro .display, .rt-done .display { font-size: 32px; }
+.rt-intro-actions { margin-top: 22px; }
+.rt-done { text-align: center; padding-top: calc(var(--safe-t) + 70px); }
+.rt-done .trio { margin-top: 18px; text-align: center; }
+.rt-done-mark { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.rt-done-mark .ico { width: 30px; height: 30px; }
+.rt-marked { margin: 16px 0 0; }
+
+/* ---- the step screen (no tab bar while a routine runs) */
+body.routine-running .tabbar { display: none; }
+.rt-run { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(var(--safe-b) + 20px); }
+.rt-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
+.rt-top .rt-link { justify-self: start; }
+.rt-title { font-weight: 700; font-size: 16px; text-align: center; }
+.rt-total { justify-self: end; font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.rt-link { color: var(--ink-soft); font-size: 15px; padding: 8px 4px; }
+.rt-bars { display: flex; gap: 6px; margin: 14px 0 0; }
+.rt-bars i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; display: block; }
+.rt-bars i b { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
+.rt-bars i.done b { width: 100%; }
+.rt-bars i.skipped { background: var(--ink-faint); }
+.rt-bars i.now:not(:has(b[style*="width"])) b { width: 100%; opacity: .35; }
+
+.rt-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 30px 0; }
+.rt-step-name { font-size: 34px; margin: 8px 0 28px; overflow-wrap: anywhere; }
+.rt-under { text-align: center; margin: 12px 0 0; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+.rt-actions { display: grid; gap: 6px; }
+.rt-actions .btn { height: 56px; font-size: 18px; }
+.rt-actions .rt-link { justify-self: center; }
+
+/* ---- flip clock */
+.rt-clock { display: flex; justify-content: center; gap: 12px; width: 100%; -webkit-tap-highlight-color: transparent; }
+.flip { position: relative; width: min(42vw, 150px); }
+.flip-label { position: absolute; top: 8px; left: 0; right: 0; z-index: 3; text-align: center; font-size: 10px; letter-spacing: .22em; color: var(--ink-soft); pointer-events: none; }
+.flip-face { position: relative; height: min(36vw, 128px); perspective: 500px; border-radius: 16px; box-shadow: var(--shadow); }
+.flip-half {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: min(22vw, 84px); letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1;
+  background: linear-gradient(var(--card), color-mix(in oklab, var(--card) 85%, var(--ink)));
+  border: 1px solid var(--line); border-radius: 16px; backface-visibility: hidden;
+}
+.flip-half.top { clip-path: inset(0 0 50% 0); }
+.flip-half.bottom { clip-path: inset(50% 0 0 0); background: linear-gradient(color-mix(in oklab, var(--card) 92%, var(--ink)), var(--card-2)); }
+.flip-face::after { /* the hinge */
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; z-index: 4;
+  background: color-mix(in oklab, var(--ink) 18%, transparent);
+}
+.flap { z-index: 2; transform-origin: 50% 50%; }
+.flap.down { animation: rt-flip-down .22s ease-in forwards; }
+.flap.up { transform: rotateX(90deg); animation: rt-flip-up .22s .2s ease-out forwards; }
+@keyframes rt-flip-down { to { transform: rotateX(-90deg); } }
+@keyframes rt-flip-up { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+.rt-clock.paused .flip-face { opacity: .55; }
+.rt-clock.over .flip-half { color: var(--accent); }
+.rt-clock.over .flip-face { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+
+@media (prefers-reduced-motion: reduce) { .flap { animation: none !important; } }
+
+/* settings list rows are links */
+a.opt { color: inherit; text-decoration: none; }
+.rt-step-tools .rt-remove { background: transparent; box-shadow: none; color: var(--ink-soft); }
