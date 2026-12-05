@@ -26,6 +26,12 @@
 [data-ink="indigo"] { --ink-raw: var(--ink-indigo); }
 [data-ink="oxblood"] { --ink-raw: var(--ink-oxblood); }
 
+/* ---- ink on a dark page: the writing turns light, tinted by the ink, and the pen (accent) keeps its hue ---- */
+:root, [data-ink="ink"] { --ink-night: #ece6da; --accent-night: #ece6da; }
+[data-ink="sepia"] { --ink-night: #efe1cf; --accent-night: #d9ab84; }
+[data-ink="indigo"] { --ink-night: #e2e4f3; --accent-night: #aab3ee; }
+[data-ink="oxblood"] { --ink-night: #f1dedb; --accent-night: #e59d9a; }
+
 /* ---- paper choice (light) ---- */
 :root, [data-paper="cream"] { --paper-raw: #f4f0e7; --paper-dark: #1d1c1a; }
 [data-paper="parchment"] { --paper-raw: #efe2c6; --paper-dark: #211d16; }
@@ -52,8 +58,8 @@
 /* ---- semantic tokens: dark ("the page turns down") ---- */
 [data-mode="dark"] {
   --paper: var(--paper-dark);
-  --ink: #ece6da;
-  --accent: color-mix(in oklab, var(--ink-raw) 35%, #efe9dd);
+  --ink: var(--ink-night);
+  --accent: var(--accent-night);
   --on-accent: var(--paper-dark);
   --ink-soft: color-mix(in oklab, var(--ink) 60%, var(--paper));
   --ink-faint: color-mix(in oklab, var(--ink) 28%, var(--paper));
