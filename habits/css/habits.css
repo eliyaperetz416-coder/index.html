@@ -1,0 +1,87 @@
+/* The habits tab: today header, habit cards, habit page. */
+
+.today-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.today-head .right { text-align: right; display: grid; gap: 8px; padding-bottom: 6px; }
+.today-head .right .small { font-style: italic; }
+.all-kept { color: var(--accent); font-weight: 700; font-style: italic; font-size: 14px; }
+
+/* habit card */
+.habit { position: relative; padding: 14px 14px 12px; transition: transform .2s var(--ease), background .3s, color .3s; }
+.habit.inverse { background: var(--ink); color: var(--paper); border-color: transparent; --line: color-mix(in oklab, var(--paper) 16%, var(--ink)); }
+.habit.inverse .muted, .habit.inverse .wk span { color: color-mix(in oklab, var(--paper) 60%, var(--ink)); }
+.habit-top { display: flex; align-items: center; gap: 12px; }
+.habit-icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--card-2); flex: none; }
+.habit.inverse .habit-icon { background: color-mix(in oklab, var(--paper) 14%, var(--ink)); }
+.habit-name { flex: 1; min-width: 0; text-align: left; }
+.habit-name .title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.habit-name .muted { font-size: 13px; font-style: italic; }
+.check {
+  width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  border: 1.6px solid var(--ink-faint); color: transparent; transition: transform .15s var(--ease), background .25s, color .25s, border-color .25s;
+}
+.check .ico { width: 24px; height: 24px; stroke-width: 2.2; }
+.check.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.habit.inverse .check { border-color: color-mix(in oklab, var(--paper) 40%, var(--ink)); }
+.habit.inverse .check.done { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.check.partial { background: conic-gradient(var(--accent) calc(var(--p) * 1turn), transparent 0); border-color: var(--accent); color: var(--accent); }
+.check.partial .ico { display: none; }
+.check.partial::after { content: attr(data-v); font-size: 12px; font-weight: 700; background: var(--card); color: var(--ink); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
+.check.pop { animation: pop .38s var(--ease); }
+@keyframes pop { 40% { transform: scale(1.14); } }
+
+/* week strip */
+.wk { display: grid; grid-template-columns: repeat(7, 1fr); margin: 12px 4px 4px; }
+.wk div { display: grid; justify-items: center; gap: 4px; }
+.wk i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); opacity: .55; }
+.wk .done i { background: currentColor; opacity: 1; width: 8px; height: 8px; }
+.wk .mended i { background: none; border: 1.5px dashed currentColor; opacity: .9; width: 9px; height: 9px; }
+.wk .missed i { background: none; border: 1.2px solid var(--ink-faint); opacity: 1; }
+.wk .today i { width: 12px; height: 12px; background: none; opacity: 1; border: 0;
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); box-shadow: inset 0 0 0 1.5px currentColor; outline: 1.5px solid currentColor; outline-offset: -1.5px; }
+.wk .today.done i { background: currentColor; }
+.wk .off i { opacity: .2; width: 5px; height: 5px; }
+.wk span { font-size: 10px; color: var(--ink-soft); }
+
+.habit-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 6px; gap: 10px; }
+.habit-foot .tally { opacity: .9; }
+.habit-foot .tally .faint { opacity: .25; }
+.streak { display: flex; align-items: baseline; gap: 4px; }
+.streak .num { font-size: 22px; }
+.streak .muted { font-size: 12px; font-style: italic; }
+
+.mend-offer { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: var(--card-2); font-size: 13.5px; }
+.habit.inverse .mend-offer { background: color-mix(in oklab, var(--paper) 12%, var(--ink)); }
+.mend-offer .grow { flex: 1; font-style: italic; }
+.mend-offer button { font-weight: 700; color: var(--accent); }
+.habit.inverse .mend-offer button { color: var(--paper); text-decoration: underline; }
+
+.reorder { display: flex; gap: 6px; }
+.reorder button { width: 34px; height: 34px; border-radius: 50%; background: var(--card-2); display: grid; place-items: center; }
+
+/* quantity sheet */
+.qty { display: grid; justify-items: center; gap: 14px; padding: 10px 0 6px; }
+.qty .big { font-size: 56px; font-weight: 700; line-height: 1; }
+.qty .of { color: var(--ink-soft); font-style: italic; }
+.qty .stepper { display: flex; gap: 18px; align-items: center; }
+.qty .stepper button { width: 56px; height: 56px; border-radius: 50%; background: var(--card-2); display: grid; place-items: center; }
+.qty .quick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.qty .quick button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; }
+
+/* habit page */
+.detail-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.detail-name { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.detail-name .display { font-size: 28px; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 14px 0; }
+.trio > div + div { border-left: 1px solid var(--line); }
+.trio .num { font-size: 26px; display: block; }
+.trio .muted { font-size: 12px; font-style: italic; }
+.tally-wall { display: flex; flex-wrap: wrap; gap: 14px 18px; padding: 4px 2px; color: var(--accent); }
+.tally-wall .tally { width: 40px; height: 40px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.cal .h { font-size: 11px; color: var(--ink-soft); }
+.cal button { aspect-ratio: 1; border-radius: 10px; background: var(--card-2); font-size: 13px; color: var(--ink-soft); }
+.cal button.done { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.cal button.mended { outline: 1.5px dashed var(--accent); outline-offset: -3px; color: var(--ink); }
+.cal button.today { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cal button:disabled { opacity: .3; }
+.cal .blank { visibility: hidden; }
