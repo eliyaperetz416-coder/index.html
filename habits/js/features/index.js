@@ -3,6 +3,6 @@
 import './plan/index.js';
 import './groups/index.js';
 import './stats/index.js';
-// import './routines/index.js';
+import './routines/index.js';
 // import './quit/index.js';
 // import './reminders/index.js';
