@@ -18,6 +18,7 @@ export const TEXTURES = [
   { id: 'plain', label: 'plain', hint: 'nothing behind the writing' },
   { id: 'hex', label: 'hex grid', hint: 'a quiet field of hexagons' },
   { id: 'lined', label: 'lined page', hint: 'ruled like a notebook' },
+  { id: 'dots', label: 'dot grid', hint: 'a dot every few millimetres' },
 ];
 export const APPEARANCES = [
   { id: 'light', label: 'light', hint: 'the paper stays light, day or night' },

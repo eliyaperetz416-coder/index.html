@@ -80,6 +80,7 @@ check(Object.keys(fired).some((k) => k.startsWith('habit:')), 'marked as fired s
 
 // ---- settings
 await page.click('.tabbar a[href="#/settings"]');
+await page.click('a[href="#/settings/reminders"]');
 await page.click('[data-rem-toggle="nudge"]');
 check(await page.locator('[data-rem-time="nudge"]').count() === 1, 'nudge switch shows its time');
 await page.locator('.rem-card').scrollIntoViewIfNeeded();

@@ -210,3 +210,19 @@ export function shortDate(key) {
   const d = parseKey(key);
   return `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}`;
 }
+
+// ---- the order of the cards on the stats tab
+export const CARD_IDS = ['week', 'consistency', 'year', 'words', 'habits', 'record'];
+export function cardOrder(saved) {
+  const known = (Array.isArray(saved) ? saved : []).filter((id, i, a) => CARD_IDS.includes(id) && a.indexOf(id) === i);
+  return [...known, ...CARD_IDS.filter((id) => !known.includes(id))];
+}
+export function moveCard(order, id, d) {
+  const o = [...order];
+  const i = o.indexOf(id);
+  const j = i + d;
+  if (i < 0 || j < 0 || j >= o.length) return o;
+  [o[i], o[j]] = [o[j], o[i]];
+  return o;
+}
+

@@ -121,3 +121,16 @@ test('rest days neither break nor add to a streak', async () => {
   log.rest['2026-11-05'] = true;
   assert.equal(currentStreak(h, log, '2026-11-10').count, 8);
 });
+
+import { weekProgress, weekProgressLabel } from '../js/core/habits.js';
+test('weekly habits say how much of the week is left', () => {
+  const h = { id: 'w', createdAt: '2026-01-01', schedule: { type: 'weekly', times: 3 }, goal: { type: 'check' }, kind: 'build' };
+  const log = { values: { '2026-11-30': 1 }, mended: {}, rest: {} }; // monday
+  const p = weekProgress(h, log, '2026-12-02'); // wednesday
+  assert.deepEqual({ done: p.done, target: p.target, daysLeft: p.daysLeft, kept: p.kept }, { done: 1, target: 3, daysLeft: 5, kept: false });
+  assert.equal(weekProgressLabel(p), '1 of 3 · 5 days left');
+  assert.equal(weekProgressLabel(weekProgress(h, log, '2026-12-06')), '1 of 3 · the week is nearly out');
+  log.values['2026-12-01'] = 1; log.values['2026-12-02'] = 1;
+  assert.equal(weekProgressLabel(weekProgress(h, log, '2026-12-02')), 'kept this week · 3 of 3');
+  assert.equal(weekProgress({ ...h, schedule: { type: 'daily', days: [0] } }, log, '2026-12-02'), null);
+});

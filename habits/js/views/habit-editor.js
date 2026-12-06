@@ -6,8 +6,8 @@ import { registry } from '../core/registry.js';
 import { ALL_DAYS, newHabit } from '../core/habits.js';
 import { WEEKDAY_LETTERS } from '../core/dates.js';
 
-export function openEditor(ctx, existing) {
-  const draft = structuredClone(existing || newHabit({ createdAt: ctx.today() }));
+export function openEditor(ctx, existing, preset = null) {
+  const draft = structuredClone(existing || newHabit({ createdAt: ctx.today(), ...(preset || {}) }));
   const isNew = !existing;
 
   const body = () => `

@@ -142,3 +142,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .day-nav .icon-btn { width: 30px; height: 30px; box-shadow: none; background: var(--card-2); }
 .day-nav .icon-btn .ico { width: 18px; height: 18px; }
 .day-nav .fwd .ico { transform: scaleX(-1); }
+
+/* settings index */
+.set-index .opt { color: inherit; text-decoration: none; }
+.set-index .grow { flex: 1; min-width: 0; }
+.set-index .chev { transform: scaleX(-1); color: var(--ink-soft); display: grid; }
+.set-index .chev .ico { width: 18px; height: 18px; }
+.set-body { margin-top: 14px; }

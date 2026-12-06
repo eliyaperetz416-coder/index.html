@@ -4,7 +4,7 @@
 // How they ring: a web app can't wake itself up when it's closed (that needs a push server).
 // So reminders ring as notifications while quire is open or recently in the background,
 // and "add to my calendar" hands the same times to the phone's calendar, which always rings.
-import { registerEditorSection, registerSettingsSection, registerCardAddon, onBoot, onDayChange } from '../../core/registry.js';
+import { registerEditorSection, registerSettingsSection, registerCardAddon, registerDetailSection, registerRoute, onBoot, onDayChange } from '../../core/registry.js';
 import { APP_NAME } from '../../core/brand.js';
 import { REMINDER_DEFAULTS, habitReminder, dueReminders, markFired, remindersToICS, reminderText } from './logic.js';
 
@@ -22,10 +22,11 @@ const permission = () => (supported() ? Notification.permission : 'unsupported')
 
 async function notify(ctx, n) {
   if (permission() === 'granted') {
-    const opts = { body: n.body, tag: n.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/habits' } };
+    const opts = { body: n.body, tag: n.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/habits', habitId: n.habitId || null } };
     try {
       const reg = await navigator.serviceWorker?.getRegistration?.();
-      if (reg) { await reg.showNotification(n.title, opts); return; }
+      // "mark done" straight from the reminder (where the phone shows notification buttons)
+      if (reg) { await reg.showNotification(n.title, n.habitId ? { ...opts, actions: [{ action: 'mark', title: 'mark done' }] } : opts); return; }
     } catch { /* fall through */ }
     try { new Notification(n.title, opts); return; } catch { /* fall through */ }
   }
@@ -114,11 +115,71 @@ registerCardAddon({
   },
 });
 
+// ---- the habit's page: change or clear the cue without opening the editor
+
+function saveReminder(ctx, habit, patch) {
+  const cur = { on: false, time: '20:00', cue: '', ...(habitReminder(habit) || {}) };
+  ctx.store.saveHabit({ ...habit, ext: { ...(habit.ext || {}), reminders: { ...cur, ...patch } } });
+}
+
+registerDetailSection({
+  id: 'reminders', order: 20,
+  render(el, habit, ctx) {
+    const r = habitReminder(habit);
+    if (!r?.on) {
+      el.innerHTML = `<div class="section-label">reminder</div>
+        <div class="card rem-detail"><span class="grow muted italic">no reminder for this habit.</span>
+        <button type="button" class="link" data-rem-on>remind me</button></div>`;
+    } else {
+      el.innerHTML = `<div class="section-label">reminder</div>
+        <div class="card rem-detail">
+          ${bell}<input class="input" type="time" data-rem-dtime value="${ctx.h(r.time)}" aria-label="reminder time">
+          <input class="input grow" data-rem-dcue maxlength="40" placeholder="add a cue, like after dinner" value="${ctx.h(r.cue)}" aria-label="cue" autocomplete="off">
+          ${r.cue ? '<button type="button" class="rem-x" data-rem-clear aria-label="clear the cue">×</button>' : ''}
+        </div>
+        <button type="button" class="small muted rem-off" data-rem-off>turn the reminder off</button>`;
+    }
+    el.onchange = (e) => {
+      const fresh = ctx.store.habit(habit.id);
+      if (e.target.matches('[data-rem-dtime]') && e.target.value) saveReminder(ctx, fresh, { time: e.target.value });
+      if (e.target.matches('[data-rem-dcue]')) { saveReminder(ctx, fresh, { cue: e.target.value.trim() }); ctx.toast(e.target.value.trim() ? 'cue changed' : 'cue cleared'); }
+    };
+    el.onkeydown = (e) => { if (e.key === 'Enter' && e.target.matches('[data-rem-dcue]')) e.target.blur(); };
+    el.onclick = (e) => {
+      const fresh = ctx.store.habit(habit.id);
+      if (e.target.closest('[data-rem-clear]')) { saveReminder(ctx, fresh, { cue: '' }); ctx.toast('cue cleared'); }
+      if (e.target.closest('[data-rem-off]')) saveReminder(ctx, fresh, { on: false });
+      if (e.target.closest('[data-rem-on]')) { saveReminder(ctx, fresh, { on: true }); if (permission() === 'default') askPermission(ctx); }
+    };
+  },
+});
+
+// "mark done" from a reminder opens #/mark/<habitId>: mark today (quantity habits get their target), then go home.
+registerRoute({
+  match: /^mark\/([\w-]+)$/,
+  render(el, ctx, [, id]) {
+    const hb = ctx.store.habit(id);
+    if (hb) {
+      const day = ctx.today();
+      ctx.store.setValue(hb.id, day, hb.goal.type === 'quantity' ? hb.goal.target : 1);
+      setTimeout(() => ctx.toast(`${hb.name} · kept, in ink.`), 50);
+    }
+    setTimeout(() => location.replace('#/habits'), 0);
+    el.innerHTML = '';
+    return () => {};
+  },
+});
+
 // ---- settings
 
 registerSettingsSection({
   id: 'reminders', order: 20, title: 'reminders',
   hint: 'a nudge at the time you choose. set one per habit when you add or edit it.',
+  summary(ctx) {
+    const n = ctx.store.activeHabits().filter((hb) => habitReminder(hb)?.on).length;
+    const cfg = cfgOf(ctx.store);
+    return [`${n} ${n === 1 ? 'habit' : 'habits'}`, cfg.nudge?.on ? 'quiet-day nudge' : '', cfg.review?.on ? 'sunday review' : ''].filter(Boolean).join(' · ');
+  },
   render(el, ctx) {
     const cfg = cfgOf(ctx.store);
     const p = permission();

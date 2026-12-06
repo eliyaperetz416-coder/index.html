@@ -1,6 +1,6 @@
 /* Stats & year feature. Uses only the shared tokens. */
 
-.st .card + .card { margin-top: var(--gap); }
+.st .card + .card, .st-block + .st-block > .card:first-child, .st-block + .st-block > .st-handles + .card { margin-top: var(--gap); }
 .st-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
 .st-head .pill-btn { height: 36px; padding: 0 14px; font-size: 14px; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .st-head .pill-btn .ico { width: 17px; height: 17px; }
@@ -80,3 +80,12 @@
 .st-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 16px; font-size: 12px; color: var(--ink-soft); }
 .st-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .st-legend .d { width: 10px; }
+
+/* arrange the cards */
+.st-block { position: relative; }
+.st.arranging .st-block { outline: 1.5px dashed var(--ink-faint); outline-offset: 4px; border-radius: 18px; margin-bottom: 18px; }
+.st-handles { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-bottom: 6px; }
+.st-handles .small { flex: 1; }
+.st-handles .icon-btn { width: 34px; height: 34px; }
+.st-handles .icon-btn:disabled { opacity: .3; }
+.st-arrange { display: block; margin: 22px auto 0; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }

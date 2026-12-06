@@ -108,6 +108,7 @@ await page.evaluate(() => window.scrollTo(0, 99999));
 check((await text('#detail-ext')).includes('put the kettle on'), 'routine block on the habit page');
 await shot('habit-page-routine');
 await page.click('.tab[href="#/settings"]');
+await page.click('a[href="#/settings/routines"]');
 await page.click('text=new routine');
 await page.fill('#rt-title', 'evening');
 await page.fill('.rt-step >> nth=0 >> .rt-name', 'lights low');

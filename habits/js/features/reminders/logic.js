@@ -61,7 +61,7 @@ export function dueReminders({ habits, logs, cfg, todayKey, now }) {
     const id = `habit:${h.id}`;
     if (fired[id] === todayKey) continue;
     if (h.kind !== 'quit' && keptOn(h, logs[h.id] || emptyLog(), todayKey)) continue;
-    out.push({ id, tag: id, ...reminderText(h) });
+    out.push({ id, tag: id, habitId: h.id, ...reminderText(h) });
   }
   if (cfg.nudge?.on && inWindow(cfg.nudge.time, now) && fired.nudge !== todayKey) {
     const sum = daySummary(habits, logs, todayKey);

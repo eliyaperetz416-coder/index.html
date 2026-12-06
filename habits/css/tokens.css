@@ -72,7 +72,7 @@
 }
 
 /* ---- page textures (drawn with a mask so they take the ink colour in any mode) ---- */
-[data-texture="hex"] body::before, [data-texture="lined"] body::before {
+[data-texture="hex"] body::before, [data-texture="lined"] body::before, [data-texture="dots"] body::before {
   content: '';
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: var(--texture-ink);
@@ -84,4 +84,9 @@
 [data-texture="lined"] body::before {
   -webkit-mask: repeating-linear-gradient(to bottom, transparent 0 31px, black 31px 32px);
   mask: repeating-linear-gradient(to bottom, transparent 0 31px, black 31px 32px);
+}
+[data-texture="dots"] body::before {
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
+  -webkit-mask: radial-gradient(circle, black 1.1px, transparent 1.6px) 0 0 / 18px 18px repeat;
+  mask: radial-gradient(circle, black 1.1px, transparent 1.6px) 0 0 / 18px 18px repeat;
 }

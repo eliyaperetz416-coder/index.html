@@ -76,6 +76,26 @@ export function weeklyTarget(habit) {
   return habit.schedule.type === 'weekly' ? habit.schedule.times : null;
 }
 
+/**
+ * Where a weekly habit stands this week: marks so far, the target, and the days left
+ * in the week counting the given day. null for daily habits.
+ */
+export function weekProgress(habit, log, key) {
+  if (habit.schedule.type !== 'weekly') return null;
+  const done = doneCountInWeek(habit, log, key);
+  const target = habit.schedule.times;
+  const daysLeft = 7 - weekday(key);
+  return { done, target, daysLeft, kept: done >= target || isMended(log, weekStart(key)) };
+}
+
+export function weekProgressLabel(p) {
+  if (!p) return '';
+  if (p.kept) return `kept this week · ${p.done} of ${p.target}`;
+  const need = p.target - p.done;
+  if (need > p.daysLeft) return `${p.done} of ${p.target} · the week is nearly out`;
+  return `${p.done} of ${p.target} · ${p.daysLeft} ${p.daysLeft === 1 ? 'day' : 'days'} left`;
+}
+
 /** Week counts as kept for a weekly habit when it hit its target or was mended. */
 export function weekKept(habit, log, anyDayInWeek) {
   const start = weekStart(anyDayInWeek);

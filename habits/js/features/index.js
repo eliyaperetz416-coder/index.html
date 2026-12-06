@@ -6,3 +6,4 @@ import './stats/index.js';
 import './routines/index.js';
 import './quit/index.js';
 import './reminders/index.js';
+import './pledge/index.js';

@@ -90,8 +90,10 @@ await page.click('[data-action="toggle-edit"]');
 await page.click('.tab[href="#/settings"]');
 await shot('settings');
 for (const [k, v, name] of [['ink', 'indigo', 'indigo'], ['paper', 'parchment', 'parchment'], ['ink', 'oxblood', 'oxblood'], ['appearance', 'dark', 'dark'], ['texture', 'lined', 'lined']]) {
+  await page.click(`a[href="#/settings/${k === 'appearance' ? 'appearance' : 'stationery'}"]`);
   await page.click(`[data-action="set"][data-k="${k}"][data-v="${v}"]`);
-  if (name === 'oxblood' || name === 'dark') { await page.click('.tab[href="#/habits"]'); await shot('today-' + name); await page.click('.tab[href="#/settings"]'); }
+  if (name === 'oxblood' || name === 'dark') { await page.click('.tab[href="#/habits"]'); await shot('today-' + name); }
+  await page.click('.tab[href="#/settings"]');
 }
 check(await page.evaluate(() => document.documentElement.dataset.mode) === 'dark', 'dark mode applied');
 await page.reload();

@@ -119,3 +119,12 @@ test('habit rows, lifetime, words and share text', () => {
   assert.equal(weekInWords([], {}, '2026-11-04').headline, 'a blank page, waiting.');
   assert.deepEqual(yearsSpan([a], '2027-03-01'), { first: 2026, last: 2027 });
 });
+
+import { cardOrder, moveCard, CARD_IDS } from '../js/features/stats/logic.js';
+test('stats cards keep your order, new cards join at the end', () => {
+  assert.deepEqual(cardOrder(null), CARD_IDS);
+  assert.deepEqual(cardOrder(['year', 'bogus', 'year', 'week']).slice(0, 3), ['year', 'week', 'consistency']);
+  assert.equal(cardOrder(['year']).length, CARD_IDS.length);
+  assert.deepEqual(moveCard(['a', 'b', 'c'], 'c', -1), ['a', 'c', 'b']);
+  assert.deepEqual(moveCard(['a', 'b', 'c'], 'a', -1), ['a', 'b', 'c']);
+});

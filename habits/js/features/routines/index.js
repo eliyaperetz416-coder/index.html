@@ -88,6 +88,7 @@ registerEditorSection({ id: 'routines', order: 30, title: 'routine', render: edi
 // settings: every routine, linked or not
 registerSettingsSection({
   id: 'routines', order: 30, title: 'routines', hint: 'step by step, with a timer or a stopwatch.',
+  summary(ctx) { const n = routines(ctx.store).length; return n ? `${n} ${n === 1 ? 'routine' : 'routines'}` : 'step by step, with a timer or a stopwatch.'; },
   render(el, ctx) {
     const { h, store } = ctx;
     const list = routines(store);

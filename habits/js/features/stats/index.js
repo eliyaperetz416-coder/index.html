@@ -6,6 +6,7 @@ import { registerTab, registerRoute, registerDetailSection, onBoot } from '../..
 import { icon } from '../../ui/icons.js';
 import { h, actions } from '../../ui/dom.js';
 import {
+  cardOrder, moveCard,
   weekStats, deltaLabel, consistencySeries, yearDots, yearsSpan, habitRows, weekInWords, lifetime, shareText,
 } from './logic.js';
 import { weekBars, consistencyLine, bindLines, yearGrid, yearMonths, legend, dotTitle } from './draw.js';
@@ -13,7 +14,10 @@ import { shareProgress, shareWords } from './share.js';
 import { APP_NAME } from '../../core/brand.js';
 
 const RANGES = [{ d: 30, label: '30 days' }, { d: 90, label: '90 days' }, { d: 365, label: 'year' }];
-const ui = { range: 30, habitRange: 30 }; // view state, not saved
+const ui = { range: 30, habitRange: 30, arranging: false }; // view state, not saved
+
+// Card order is yours: arrange the cards (or press and hold one). Saved in store.ext('stats').order.
+const CARD_NAMES = { week: 'this week', consistency: 'consistency', year: 'your year', words: 'in words', habits: 'by habit', record: 'the record' };
 
 onBoot(() => {
   if (document.querySelector('link[data-stats-css]')) return;
@@ -51,39 +55,33 @@ function renderTab(el, ctx) {
   const rows = habitRows(active, logs, todayKey, 30);
   const life = lifetime(habits, logs, todayKey);
 
-  el.innerHTML = `<div class="screen st">
-    ${head}
-
-    <div class="card st-week">
+  const blocks = {
+    week: `<div class="card st-week">
       <div>
         <div class="st-label italic">this week</div>
         <div class="st-big"><span class="num">${pctText(w.now)}</span><span class="muted italic">kept</span></div>
         <div class="st-delta">${w.delta != null ? `→ ${deltaLabel(w.delta)}` : (w.now == null ? 'nothing asked yet this week' : 'first week on the page')}</div>
       </div>
       ${weekBars(w.bars)}
-    </div>
-
-    <div class="card st-cons">
+    </div>`,
+    consistency: `<div class="card st-cons">
       <div class="st-cardhead"><span class="eyebrow">consistency</span><span class="small muted">${pctText(series.pct)} · past ${ui.range === 365 ? 'year' : ui.range + ' days'}</span></div>
       ${consistencyLine(series)}
       <div class="seg st-range">${RANGES.map((r) => `<button data-action="range" data-d="${r.d}" aria-pressed="${r.d === ui.range}">${r.label}</button>`).join('')}</div>
-    </div>
-
-    <div class="card st-yearcard">
+    </div>`,
+    year: `<div class="card st-yearcard">
       <div class="st-cardhead"><span class="st-label italic">this is your year:</span>
         <button class="st-link small italic" data-action="year">the full year →</button></div>
       ${yearGrid(y)}
       <div class="st-foot small muted"><span>${y.showing} days · ${y.strokes} strokes</span><span>${y.ahead} still blank · yours</span></div>
-    </div>
-
-    <div class="card st-words">
+    </div>`,
+    words: `<div class="card st-words">
       <div class="st-cardhead"><span class="st-label italic">your week, in words</span>
         <button class="icon-btn st-mini" data-action="share-words" aria-label="share your week">${icon('share')}</button></div>
       <div class="st-headline">${h(words.headline)}</div>
       ${words.lines.map((l) => `<p>${h(l)}</p>`).join('')}
-    </div>
-
-    <div class="section-label">by habit · past 30 days</div>
+    </div>`,
+    habits: `<div class="section-label">by habit · past 30 days</div>
     <div class="optlist st-habits">${rows.map((r) => `
       <button class="opt" data-action="habit" data-id="${h(r.habit.id)}">
         ${icon(r.habit.icon)}
@@ -91,14 +89,24 @@ function renderTab(el, ctx) {
           <span class="s">${r.streak.count} ${r.streak.unit === 'weeks' ? 'week' : 'day'} streak · best ${r.best} · ${r.total} done</span></span>
         <span class="st-hpct"><b class="num">${pctText(r.pct)}</b><i class="st-meter"><i style="width:${r.pct ?? 0}%"></i></i></span>
       </button>`).join('') || '<p class="muted italic opt">no active habits.</p>'}
-    </div>
-
-    <div class="section-label">the record so far</div>
+    </div>`,
+    record: `<div class="section-label">the record so far</div>
     <div class="card trio">
       <div><span class="num">${life.days}</span><span class="muted">days showing up</span></div>
       <div><span class="num">${life.strokes}</span><span class="muted">strokes</span></div>
       <div><span class="num">${ctx.store.state.mends.balance}</span><span class="muted">mends left</span></div>
-    </div>
+    </div>`,
+  };
+  const order = cardOrder(ctx.store.ext('stats', {}).order);
+  const handles = (id, i) => (ui.arranging ? `<div class="st-handles">
+      <span class="small muted italic">${CARD_NAMES[id]}</span>
+      <button class="icon-btn" data-action="move-card" data-id="${id}" data-d="-1" aria-label="move ${CARD_NAMES[id]} up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
+      <button class="icon-btn" data-action="move-card" data-id="${id}" data-d="1" aria-label="move ${CARD_NAMES[id]} down" ${i === order.length - 1 ? 'disabled' : ''}>${icon('down')}</button></div>` : '');
+
+  el.innerHTML = `<div class="screen st ${ui.arranging ? 'arranging' : ''}">
+    ${head}
+    ${order.map((id, i) => `<section class="st-block" data-card="${id}">${handles(id, i)}${blocks[id]}</section>`).join('')}
+    <button class="st-arrange small italic" data-action="arrange">${ui.arranging ? 'done arranging' : 'arrange the cards'}</button>
   </div>`;
   bindLines(el);
 
@@ -108,9 +116,23 @@ function renderTab(el, ctx) {
     share: () => shareProgress(ctx),
     'share-words': () => shareWords(ctx, shareText(APP_NAME, ctx.store.state.habits, ctx.store.state.logs, ctx.today())),
     range: (b) => { ui.range = Number(b.dataset.d); renderTab(el, ctx); },
+    arrange: () => { ui.arranging = !ui.arranging; renderTab(el, ctx); },
+    'move-card': (b) => {
+      const next = moveCard(cardOrder(ctx.store.ext('stats', {}).order), b.dataset.id, Number(b.dataset.d));
+      ctx.store.update((st) => { st.ext.stats = { ...(st.ext.stats || {}), order: next }; }, 'stats');
+    },
     year: () => ctx.navigate('stats/year'),
     habit: (b) => ctx.navigate('habit/' + b.dataset.id),
   });
+  let hold = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (ui.arranging || !e.target.closest('.st-block')) return;
+    hold = setTimeout(() => { ui.arranging = true; navigator.vibrate?.(10); renderTab(el, ctx); }, 600);
+  });
+  ['pointerup', 'pointercancel', 'pointermove'].forEach((t) => el.addEventListener(t, (e) => {
+    if (t === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return;
+    clearTimeout(hold);
+  }));
   el.addEventListener('click', (e) => {
     const d = e.target.closest('.st-year .d');
     if (d) ctx.toast(d.title);
