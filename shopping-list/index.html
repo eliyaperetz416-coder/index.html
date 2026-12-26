@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title id="pageTitle">הרשימה שלי</title>
+<meta name="description" content="רשימת קניות משותפת לכל הבית: מוסיפים, מסמנים מה בעגלה, ורואים הכל מתעדכן אצל כולם.">
+<meta property="og:title" content="הרשימה שלי: רשימת קניות משותפת">
+<meta property="og:description" content="רשימת קניות אחת לכל הבית, מתעדכנת אצל כולם.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://shopping-list-app-2fa25.web.app/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14201a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="apple-mobile-web-app-title" content="הרשימה שלי">
+<link rel="stylesheet" href="css/app.css">
+<!-- Everything the first screen needs, asked for at once instead of one after another (kept in step by tests/unit/preload.test.mjs) -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/state.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="i18n/he.js">
+<link rel="modulepreload" href="js/category.js">
+<link rel="modulepreload" href="js/words/he.js">
+<link rel="modulepreload" href="js/render.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/html.js">
+<link rel="modulepreload" href="js/model.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/stats.js">
+<link rel="modulepreload" href="js/stats-calc.js">
+<link rel="modulepreload" href="js/actions.js">
+<link rel="modulepreload" href="js/learned.js">
+<link rel="modulepreload" href="js/ids.js">
+<link rel="modulepreload" href="js/sync.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/errors.js">
+<link rel="modulepreload" href="js/recategorize.js">
+<link rel="modulepreload" href="js/resort-ui.js">
+<link rel="modulepreload" href="js/codes.js">
+<link rel="modulepreload" href="js/templates.js">
+<link rel="modulepreload" href="js/undo.js">
+<link rel="modulepreload" href="js/celebrate.js">
+<link rel="modulepreload" href="js/item-edit.js">
+<link rel="modulepreload" href="js/quantity.js">
+<link rel="modulepreload" href="js/autocomplete.js">
+<link rel="modulepreload" href="js/suggest.js">
+<link rel="modulepreload" href="js/swipe.js">
+<link rel="modulepreload" href="js/gestures.js">
+<link rel="modulepreload" href="js/keep-awake.js">
+<link rel="modulepreload" href="js/pwa.js">
+<link rel="modulepreload" href="js/list-manage.js">
+<link rel="modulepreload" href="js/confirm.js">
+<link rel="modulepreload" href="js/templates-ui.js">
+<link rel="modulepreload" href="js/settings.js">
+<link rel="modulepreload" href="js/connection.js">
+<link rel="modulepreload" href="js/profile.js">
+<link rel="modulepreload" href="js/account.js">
+<link rel="modulepreload" href="js/lists-ui.js">
+<link rel="modulepreload" href="js/auth.js">
+<link rel="modulepreload" href="js/splash.js">
+<link rel="modulepreload" href="js/firebase.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js" crossorigin>
+</head>
+<body>
+
+<script src="js/debug.js"></script>
+<script src="js/boot.js"></script>
+
+<div class="splash" id="splash" aria-hidden="true">
+  <img src="icons/icon.svg" alt="" width="88" height="88">
+  <div class="splash-bar"><i></i></div>
+</div>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <img class="login-logo" src="icons/icon.svg" alt="" width="88" height="88">
+    <h1 id="loginTitle">הרשימה שלי</h1>
+    <p id="loginSubtitle">התחבר כדי לראות ולשתף רשימות קניות</p>
+    <button class="google-btn" id="googleSignInBtn">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.85 2.09-1.8 2.73v2.27h2.92c1.71-1.57 2.68-3.88 2.68-6.64z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.27c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.34C2.44 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.97 10.7c-.18-.54-.28-1.11-.28-1.7s.1-1.16.28-1.7V4.96H.96C.35 6.17 0 7.55 0 9s.35 2.83.96 4.04l3.01-2.34z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l3.01 2.34C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+      <span id="googleSignInLabel">התחבר עם Google</span>
+    </button>
+    <p class="legal-links"><a href="privacy.html" id="loginPrivacyLink">מדיניות פרטיות</a> · <a href="accessibility.html" id="loginA11yLink">הצהרת נגישות</a></p>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none;">
+  <header>
+    <div>
+      <h1 id="headerTitle" role="button" tabindex="0">הרשימה שלי</h1>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="inviteBtn" aria-label="הזמנה לרשימה"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M19 8v6M16 11h6"/></svg></button>
+      <button class="icon-btn" id="listPickerBtn" aria-label="רשימות"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+      <button class="icon-btn" id="settingsBtn" aria-label="הגדרות"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    </div>
+  </header>
+
+  <div class="offline-bar" id="offlineBar" role="status" hidden></div>
+
+  <div class="welcome" id="welcomeScreen">
+    <img class="login-logo" src="icons/icon.svg" alt="" width="72" height="72">
+    <h2 id="welcomeTitle">ברוכים הבאים</h2>
+    <p class="welcome-sub" id="welcomeSubtitle"></p>
+
+    <div class="setting-group">
+      <label id="welcomeCreateLabel">רשימה חדשה</label>
+      <div class="inline-form-row">
+        <input type="text" id="welcomeNewListInput" maxlength="60" autocomplete="off" />
+        <button class="inline-form-btn" id="welcomeCreateBtn" aria-label="+">+</button>
+      </div>
+      <p class="form-error" id="welcomeCreateError" role="alert"></p>
+    </div>
+
+    <div class="setting-group">
+      <label id="welcomeJoinLabel">הצטרף עם קוד</label>
+      <div class="inline-form-row">
+        <input type="text" id="welcomeJoinInput" maxlength="12" autocapitalize="characters" autocomplete="off" />
+        <button class="inline-form-btn" id="welcomeJoinBtn" aria-label="↵">↵</button>
+      </div>
+      <p class="form-error" id="welcomeJoinError" role="alert"></p>
+    </div>
+  </div>
+
+  <div class="welcome" id="loadErrorScreen">
+    
+    <p class="welcome-sub" id="loadErrorText"></p>
+    <button class="retry-btn" id="retryLoadBtn">נסו שוב</button>
+  </div>
+
+  <main class="screen active" id="listScreen">
+    <div class="progress" id="progressBox" hidden>
+      <div class="progress-track" aria-hidden="true"><i id="progressFill"></i></div>
+      <p class="progress-text" id="stats" role="status"></p>
+    </div>
+    <section class="suggestions-card" id="suggestionsCard" hidden aria-labelledby="suggestionsTitle">
+      <p class="suggestions-title" id="suggestionsTitle">מוסיפים מהיר?</p>
+      <div class="suggestions-list" id="suggestionsList"></div>
+    </section>
+    <div class="list" id="list"></div>
+    <button type="button" class="clear-bought" id="clearBoughtBtn" hidden></button>
+  </main>
+  <form class="add-bar" id="addBar" autocomplete="off">
+    <button type="button" class="icon-btn add-bar-side" id="templatesBtn" aria-label="תבניות"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+    <div class="add-field">
+      <input type="text" id="itemInput" autocomplete="off" enterkeyhint="done" aria-label="מה חסר?"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestBox" />
+      <ul class="suggest-box" id="suggestBox" role="listbox" hidden></ul>
+    </div>
+    <button type="button" id="addBtn" aria-label="הוסף"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </form>
+</div>
+
+<div class="settings-overlay" id="statsOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <h2 id="statsTitle">מה קנינו</h2>
+    <div class="segmented stats-period" id="statsPeriod" role="radiogroup">
+      <button type="button" role="radio" data-period="week" aria-checked="true" id="periodWeekBtn">שבוע</button>
+      <button type="button" role="radio" data-period="month" aria-checked="false" id="periodMonthBtn">חודש</button>
+    </div>
+    <div class="stats-summary-grid">
+      <div class="stats-summary-card">
+        <p class="stats-summary-label" id="statsWeekTotalLabel">פריטים השבוע</p>
+        <p class="stats-summary-value" id="statsWeekTotalValue">0</p>
+      </div>
+      <div class="stats-summary-card">
+        <p class="stats-summary-label" id="statsTopCategoryLabel">קטגוריה מובילה</p>
+        <p class="stats-summary-value" id="statsTopCategoryValue">–</p>
+      </div>
+    </div>
+    <div class="stats-compare-box" id="statsCompareBox"></div>
+    <div class="stats-chart-card">
+      <p class="stats-chart-title" id="statsChartTitle">לפי קטגוריה השבוע</p>
+      <div id="statsChart"></div>
+    </div>
+    <div class="stats-chart-card stats-top-card">
+      <p class="stats-chart-title" id="statsTopItemsTitle">הפריטים הנפוצים</p>
+      <ol class="top-items" id="statsTopItems"></ol>
+    </div>
+    <button class="close-btn" id="closeStatsBtn">סגור</button>
+  </div>
+</div>
+
+<div class="celebrate" id="celebrate"></div>
+<div class="update-bar" id="updateBar" role="status" hidden>
+  <span id="updateText">יש גרסה חדשה של האפליקציה</span>
+  <button type="button" id="updateBtn">להתקין עכשיו</button>
+</div>
+<div class="update-bar resort-bar" id="resortBar" role="status" hidden>
+  <span id="resortText"></span>
+  <button type="button" id="resortBtn">לסדר</button>
+  <button type="button" class="resort-later" id="resortLaterBtn">לא תודה</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button type="button" id="toastAction" hidden></button>
+</div>
+
+<div class="settings-overlay" id="listPickerOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="listPickerTitle">
+    <h2 id="listPickerTitle">הרשימות שלי</h2>
+
+    <div class="list-picker-items" id="listPickerItems"></div>
+
+    <button class="secondary-btn wide" id="manageListBtn">ניהול הרשימה</button>
+
+    <div class="setting-group">
+      <label id="createListLabel">רשימה חדשה</label>
+      <div class="inline-form-row">
+        <input type="text" id="newListNameInput" maxlength="60" autocomplete="off" />
+        <button class="inline-form-btn" id="createListBtn" aria-label="+">+</button>
+      </div>
+      <p class="form-error" id="createListError" role="alert"></p>
+    </div>
+
+    <div class="setting-group">
+      <label id="joinListLabel">הצטרף עם קוד</label>
+      <div class="inline-form-row">
+        <input type="text" id="joinCodeInput" maxlength="12" autocapitalize="characters" autocomplete="off" />
+        <button class="inline-form-btn" id="joinListBtn" aria-label="↵">↵</button>
+      </div>
+      <p class="form-error" id="joinListError"></p>
+    </div>
+
+    <div class="setting-group" id="signedInAsGroup">
+      <label id="signedInAsLabel">מחובר כ</label>
+      <div class="signed-in-row">
+        <span id="signedInEmail"></span>
+        <button class="text-link-btn" id="signOutBtn">התנתק</button>
+      </div>
+      <button class="text-link-btn" id="editProfileBtn">השם שלי ברשימות</button>
+    </div>
+
+    <button class="close-btn" id="closeListPickerBtn">סגור</button>
+  </div>
+</div>
+
+<div class="settings-overlay" id="profileOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <h2 id="profileTitle">ברוכים הבאים</h2>
+    <p class="sheet-lead" id="profileLead">עוד רגע מתחילים. רק כמה פרטים:</p>
+    <div class="setting-group">
+      <label id="profileNameLabel" for="profileName">השם שיופיע ליד מה שהוספת</label>
+      <input class="field" type="text" id="profileName" maxlength="100" autocomplete="given-name" />
+    </div>
+    <div class="setting-group">
+      <label id="profileHeardLabel" for="profileHeard">מאיפה שמעת עלינו? (לא חובה)</label>
+      <select id="profileHeard"></select>
+    </div>
+    <label class="check-row" for="profileConsent">
+      <input type="checkbox" id="profileConsent">
+      <span><span id="profileConsentText">קראתי ואני מסכים/ה ל</span><a href="privacy.html" target="_blank" rel="noopener" id="profilePrivacyLink">מדיניות הפרטיות</a></span>
+    </label>
+    <label class="check-row" for="profileMarketing">
+      <input type="checkbox" id="profileMarketing">
+      <span id="profileMarketingText">אשמח לקבל במייל עדכונים על חידושים באפליקציה (לא חובה)</span>
+    </label>
+    <p class="form-error" id="profileError" role="alert"></p>
+    <div class="sheet-actions">
+      <button class="primary-btn" id="profileSaveBtn" disabled>המשך</button>
+    </div>
+  </div>
+</div>
+
+<div class="settings-overlay" id="itemEditOverlay">
+  <div class="settings-panel" id="itemEditPanel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="itemEditTitle">
+    <h2 id="itemEditTitle">עריכת פריט</h2>
+
+    <div class="setting-group">
+      <label id="editNameLabel" for="editName">שם</label>
+      <input class="field" type="text" id="editName" maxlength="200" autocomplete="off" />
+    </div>
+    <div class="setting-group">
+      <label id="editQuantityLabel" for="editQuantity">כמות</label>
+      <input class="field" type="text" id="editQuantity" maxlength="40" autocomplete="off" />
+      <div class="qty-pick">
+        <div class="qty-mode" role="group">
+          <button type="button" id="qtyModeUnits" aria-pressed="true">יחידות</button>
+          <button type="button" id="qtyModeWeight" aria-pressed="false">משקל</button>
+        </div>
+        <div class="qty-stepper" id="qtyStepper">
+          <button type="button" id="qtyMinus" aria-label="פחות">−</button>
+          <output id="qtyCount" aria-live="polite">0</output>
+          <button type="button" id="qtyPlus" aria-label="יותר">+</button>
+        </div>
+        <select id="qtyWeight" aria-label="בחירת משקל" hidden></select>
+      </div>
+      <div class="qty-chips" id="qtyChips"></div>
+    </div>
+    <div class="setting-group">
+      <label id="editNoteLabel" for="editNote">הערה</label>
+      <input class="field" type="text" id="editNote" maxlength="200" autocomplete="off" />
+    </div>
+    <div class="setting-group">
+      <label id="editCategoryLabel" for="editCategory">קטגוריה</label>
+      <select id="editCategory"></select>
+    </div>
+    <div class="setting-group">
+      <label class="switch-row" for="editUrgent">
+        <span><b id="editUrgencyLabel">דחוף</b><small id="editUrgencyHint">יופיע ראשון במחלקה</small></span>
+        <input type="checkbox" id="editUrgent" role="switch">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="primary-btn" id="editSaveBtn">שמור</button>
+      <button class="secondary-btn" id="editCancelBtn">ביטול</button>
+    </div>
+    <button class="text-link-btn danger" id="editDeleteBtn">מחק</button>
+  </div>
+</div>
+
+<div class="settings-overlay" id="listManageOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="listManageTitle">
+    <h2 id="listManageTitle">ניהול הרשימה</h2>
+
+    <div class="setting-group">
+      <label id="manageNameLabel" for="manageName">שם הרשימה</label>
+      <div class="inline-form-row">
+        <input type="text" id="manageName" maxlength="100" autocomplete="off" />
+        <button class="inline-form-btn" id="manageRenameBtn" aria-label="✓">✓</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label id="manageCodeLabel">קוד הצטרפות</label>
+      <div class="code-box" id="manageCode" dir="ltr"></div>
+      <div class="sheet-actions">
+        <button class="secondary-btn" id="copyCodeBtn">העתק קוד</button>
+        <button class="secondary-btn" id="copyLinkBtn">העתק קישור</button>
+        <button class="primary-btn" id="shareBtn">שתף</button>
+      </div>
+      <button class="text-link-btn" id="newCodeBtn">צור קוד חדש</button>
+    </div>
+
+    <div class="setting-group">
+      <label id="manageMembersLabel">חברים</label>
+      <ul class="member-list" id="memberList"></ul>
+    </div>
+
+    <p class="hint" id="ownerLeaveHint" hidden></p>
+    <button class="text-link-btn danger" id="leaveListBtn">עזוב את הרשימה</button>
+    <button class="text-link-btn danger" id="deleteListBtn">מחק את הרשימה</button>
+    <button class="close-btn" id="closeManageBtn">סגור</button>
+  </div>
+</div>
+
+<div class="settings-overlay" id="templatesOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="templatesTitle">
+    <h2 id="templatesTitle">תבניות לרשימה</h2>
+
+    <div class="setting-group">
+      <label id="saveTemplateLabel" for="templateName">שמירת הרשימה כתבנית</label>
+      <div class="inline-form-row">
+        <input type="text" id="templateName" maxlength="100" autocomplete="off" />
+        <button class="inline-form-btn" id="saveTemplateBtn" aria-label="✓">✓</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label id="savedTemplatesLabel">התבניות שלי</label>
+      <ul class="template-list" id="savedTemplates"></ul>
+    </div>
+
+    <div class="setting-group">
+      <label id="builtinTemplatesLabel">תבניות מוכנות</label>
+      <ul class="template-list" id="builtinTemplates"></ul>
+    </div>
+
+    <button class="close-btn" id="closeTemplatesBtn">סגור</button>
+  </div>
+</div>
+
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">הגדרות</h2>
+
+    <div class="setting-group">
+      <label id="langLabel">שפה</label>
+      <select id="langSelect">
+        <option value="he">עברית</option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ru">Русский</option>
+        <option value="pt">Português</option>
+        <option value="zh">中文</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+
+    <div class="setting-group">
+      <label id="themeLabel">מראה</label>
+      <div class="segmented" id="themeChoice" role="radiogroup" aria-labelledby="themeLabel">
+        <button type="button" role="radio" data-theme-choice="auto" id="autoOption"><span id="autoLabel">אוטומטי</span></button>
+        <button type="button" role="radio" data-theme-choice="light" id="lightOption"><span id="lightLabel">בהיר</span></button>
+        <button type="button" role="radio" data-theme-choice="dark" id="darkOption"><span id="darkLabel">כהה</span></button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label class="switch-row" for="keepAwakeToggle">
+        <span><b id="keepAwakeLabel">המסך לא נכבה</b><small id="keepAwakeHint">כשהאפליקציה פתוחה, למשל בסופר</small></span>
+        <input type="checkbox" id="keepAwakeToggle" role="switch">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <button class="secondary-btn wide" id="openStatsBtn">מה קנינו</button>
+
+    <div class="setting-group about">
+      <p class="legal-links"><a href="privacy.html" id="privacyLink">מדיניות פרטיות</a> · <a href="accessibility.html" id="a11yLink">הצהרת נגישות</a></p>
+      <p class="version-row"><span id="versionText"></span> <button type="button" class="text-link-btn" id="checkUpdateBtn">בדיקת עדכונים</button></p>
+    </div>
+
+    <button class="text-link-btn danger" id="deleteAccountBtn">מחיקת החשבון שלי</button>
+    <button class="close-btn" id="closeSettingsBtn">סגור</button>
+  </div>
+</div>
+
+<div class="settings-overlay confirm-overlay" id="confirmOverlay">
+  <div class="settings-panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="sheet-actions">
+      <button class="primary-btn" id="confirmOk"></button>
+      <button class="secondary-btn" id="confirmCancel"></button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
