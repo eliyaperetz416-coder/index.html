@@ -27,7 +27,10 @@ export const needsProfile = (profile) => !profile || !profile.consentAt || profi
 export function profileFromForm({ name, heardFrom, consent, marketing }, before, now) {
   const clean = String(name ?? '').trim().replace(/\s+/g, ' ').slice(0, NAME_MAX);
   if (!consent || !clean) return null;
-  const data = { name: clean, consentAt: now, consentVersion: PRIVACY_VERSION, marketing: !!marketing };
+  // Changing only the name keeps the original agreement time; agreeing to a new policy
+  // version records a new one.
+  const sameAgreement = before?.consentAt && before.consentVersion === PRIVACY_VERSION;
+  const data = { name: clean, consentAt: sameAgreement ? before.consentAt : now, consentVersion: PRIVACY_VERSION, marketing: !!marketing };
   if (HEARD_FROM.includes(heardFrom)) data.heardFrom = heardFrom;
   else if (before?.heardFrom) data.heardFrom = before.heardFrom;
   if (data.marketing) data.marketingAt = before?.marketing && before.marketingAt ? before.marketingAt : now;

@@ -38,3 +38,9 @@ test('asked when there is no answer yet, or the privacy policy changed', () => {
   assert.equal(needsProfile({ name: 'D', consentAt: 1, consentVersion: 'old' }), true);
   assert.equal(needsProfile({ name: 'D', consentAt: 1, consentVersion: PRIVACY_VERSION }), false);
 });
+
+test('changing the name keeps the original agreement time; a new policy version records a new one', () => {
+  const before = { name: 'Dana', consentAt: 'then', consentVersion: PRIVACY_VERSION, marketing: false };
+  assert.equal(profileFromForm({ name: 'Dani', consent: true }, before, NOW).consentAt, 'then');
+  assert.equal(profileFromForm({ name: 'Dani', consent: true }, { ...before, consentVersion: 'old' }, NOW).consentAt, NOW);
+});

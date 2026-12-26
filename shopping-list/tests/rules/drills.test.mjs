@@ -190,3 +190,60 @@ for (let round = 1; round <= ROUNDS; round++) {
     await assertSucceeds(updateDoc(doc(owner, 'lists', w.list), { members: arrayRemove(w.attacker), [`memberNames.${w.attacker}`]: deleteField() }));
   });
 }
+
+// ============ 2026-12-21 hack test: holes found and closed (each 5x) ============
+for (let round = 1; round <= ROUNDS; round++) {
+  test(`closed ${round}/5: someone taken out of the list cannot come back with the old code`, async () => {
+    const w = await world(round);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'lists', w.list, 'joins', w.member), { code: w.code, at: new Date() });
+    });
+    // The owner takes them out and replaces the code in one step.
+    const owner = as(w.owner);
+    const newCode = randomCode();
+    const batch = writeBatch(owner);
+    batch.update(doc(owner, 'lists', w.list), { members: arrayRemove(w.member), [`memberNames.${w.member}`]: deleteField(), code: newCode });
+    batch.delete(doc(owner, 'joinCodes', w.code));
+    batch.set(doc(owner, 'joinCodes', newCode), { listId: w.list, createdBy: w.owner, createdAt: serverTimestamp() });
+    await assertSucceeds(batch.commit());
+    await assertFails(joinBatch(as(w.member), w.member, w.list, w.code));
+    // Even if the old code were still registered somewhere, only the current code opens the list.
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'joinCodes', w.code), { listId: w.list, createdBy: w.owner, createdAt: new Date() });
+    });
+    await assertFails(joinBatch(as(w.member), w.member, w.list, w.code));
+    await assertSucceeds(joinBatch(as(w.attacker), w.attacker, w.list, newCode)); // the new code works
+  });
+
+  test(`closed ${round}/5: a member cannot stuff the list or its history with junk`, async () => {
+    const w = await world(round);
+    const db = as(w.member);
+    await assertFails(updateDoc(doc(db, 'lists', w.list), { junk: 'x'.repeat(900000) }));
+    await assertFails(updateDoc(doc(db, 'lists', w.list), { name: 'בית', extra: 1 }));
+    const bucket = doc(db, 'lists', w.list, 'history', '2026-12');
+    await assertFails(setDoc(bucket, { entries: [{ evil: 'x'.repeat(100000) }] }));
+    await assertFails(setDoc(bucket, { entries: arrayUnion({ name: 'x'.repeat(5000), catKey: 'other', timestamp: 2 }) }, { merge: true }));
+    await assertFails(setDoc(bucket, { entries: arrayUnion({ name: 'a', catKey: 'other', timestamp: 2, evil: 1 }) }, { merge: true }));
+    await assertFails(setDoc(doc(db, 'lists', w.list, 'history', '2026-11'), { entries: [{ name: 'a', catKey: 'x', timestamp: 1 }, { name: 'b', catKey: 'x', timestamp: 2 }] }));
+    // Normal use still works: tick (add one purchase), untick (remove it), rename, own name.
+    const entry = { itemId: 'i1', name: 'חלב', catKey: 'dairy', timestamp: 2 };
+    await assertSucceeds(setDoc(bucket, { entries: arrayUnion(entry) }, { merge: true }));
+    await assertSucceeds(setDoc(bucket, { entries: arrayRemove(entry) }, { merge: true }));
+    await assertSucceeds(setDoc(doc(db, 'lists', w.list, 'history', '2027-01'), { entries: arrayUnion(entry) }, { merge: true }));
+    await assertSucceeds(updateDoc(doc(db, 'lists', w.list), { name: 'בית חדש' }));
+    await assertSucceeds(updateDoc(doc(db, 'lists', w.list), { [`memberNames.${w.member}`]: 'דני' }));
+  });
+
+  test(`closed ${round}/5: the agreement date cannot be faked; changing the name keeps it`, async () => {
+    const w = await world(round);
+    const db = as(w.attacker);
+    const ref = doc(db, 'users', w.attacker);
+    const base = { name: 'א', consentVersion: '2026-12-04', marketing: false };
+    await assertFails(setDoc(ref, { ...base, consentAt: new Date('2001-01-01') }));
+    await assertFails(setDoc(ref, { ...base, consentAt: serverTimestamp(), marketing: true, marketingAt: new Date('2001-01-01') }));
+    await assertSucceeds(setDoc(ref, { ...base, consentAt: serverTimestamp(), marketing: true, marketingAt: serverTimestamp() }));
+    const saved = (await getDoc(ref)).data();
+    await assertSucceeds(setDoc(ref, { ...saved, name: 'שם חדש' }));
+    await assertFails(setDoc(ref, { ...saved, name: 'שם', consentAt: new Date('2001-01-01') }));
+  });
+}

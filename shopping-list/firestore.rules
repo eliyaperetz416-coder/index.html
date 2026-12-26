@@ -47,6 +47,7 @@ service cloud.firestore {
     function validEntry(e) {
       return e is map
         && e.keys().hasOnly(['itemId', 'name', 'catKey', 'timestamp'])
+        && optional(e, 'itemId', e.get('itemId', '') is string && e.get('itemId', '').size() <= 64)
         && e.name is string && e.name.size() <= 200
         && e.catKey is string && e.catKey.size() <= 20
         && e.timestamp is number;
@@ -123,8 +124,15 @@ service cloud.firestore {
           && after.get(me(), '').size() <= 100;
       }
 
+      // Only the fields the app uses; anything else (junk that would slow the list down
+      // for everyone) is refused. Checked on what changed, so older lists still work.
+      function knownFieldsOnly() {
+        return changed().hasOnly(['name', 'code', 'members', 'memberNames', 'items', 'purchaseHistory', 'schemaVersion', 'migratedAt']);
+      }
+
       function memberEdit() {
         return isMember()
+          && knownFieldsOnly()
           && !changed().hasAny(['ownerUid', 'createdAt'])
           && migrationFlagOk()
           && (!changed().hasAny(['items', 'purchaseHistory']) || !migrated())
@@ -137,7 +145,9 @@ service cloud.firestore {
       }
 
       // Joining: in the same batch the joiner writes lists/{listId}/joins/{me} with the
-      // code they typed, and adds exactly themselves to `members` — nothing else.
+      // code they typed, and adds exactly themselves to `members` — nothing else. The code
+      // must be the list's current one: an old code (replaced when someone was removed)
+      // no longer lets anyone in.
       function joinsWithCode() {
         let joinRecord = getAfter(/databases/$(database)/documents/lists/$(listId)/joins/$(me()));
         return signedIn()
@@ -145,6 +155,7 @@ service cloud.firestore {
           && changed().hasOnly(['members'])
           && request.resource.data.members.toSet() == resource.data.members.toSet().union([me()].toSet())
           && request.resource.data.members.size() == resource.data.members.size() + 1
+          && joinRecord.data.code == resource.data.code
           && get(codePath(joinRecord.data.code)).data.listId == listId;
       }
 
@@ -190,14 +201,30 @@ service cloud.firestore {
         allow delete: if isListMember(listId);
       }
 
+      // Purchases of one month. The app adds one purchase at a time (ticking) or removes
+      // one (un-ticking), so that is all a member may do: a new purchase must look like a
+      // purchase (short name, known fields), and nothing already there may be swapped for
+      // something else. Copying old purchases in bulk is only for lists still on version 1.
       match /history/{month} {
+        function entriesBefore() { return resource == null ? [] : resource.data.entries; }
+        function entriesAfter() { return request.resource.data.entries; }
+        function stillVersion1() { return get(listPath(listId)).data.get('schemaVersion', 1) != 2; }
+        function removesOnly() {
+          return entriesAfter().size() <= entriesBefore().size() && entriesBefore().hasAll(entriesAfter());
+        }
+        function addsOnePurchase() {
+          return entriesAfter().size() == entriesBefore().size() + 1
+            && (entriesBefore().size() == 0 || entriesAfter()[0:entriesBefore().size()] == entriesBefore())
+            && validEntry(entriesAfter()[entriesAfter().size() - 1]);
+        }
         allow read: if isListMember(listId);
         allow delete: if signedIn() && get(listPath(listId)).data.ownerUid == me(); // when the owner deletes the list
         allow create, update: if isListMember(listId)
           && month.matches('^[0-9]{4}-[0-9]{2}$')
           && request.resource.data.keys().hasOnly(['entries'])
-          && request.resource.data.entries is list
-          && request.resource.data.entries.size() <= 5000;
+          && entriesAfter() is list
+          && entriesAfter().size() <= 5000
+          && (removesOnly() || addsOnePurchase() || stillVersion1());
       }
 
       match /joins/{uid} {
@@ -210,6 +237,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['code', 'at'])
           && validCode(request.resource.data.code)
           && request.resource.data.at == request.time
+          && request.resource.data.code == get(listPath(listId)).data.code
           && get(codePath(request.resource.data.code)).data.listId == listId;
       }
     }
@@ -219,10 +247,17 @@ service cloud.firestore {
         return d.keys().hasOnly(['name', 'consentAt', 'consentVersion', 'heardFrom', 'marketing', 'marketingAt'])
           && validName(d.name)
           && d.consentAt is timestamp
+          && (d.consentAt == request.time || unchanged(d, 'consentAt'))
           && d.consentVersion is string && d.consentVersion.size() <= 20
           && optional(d, 'heardFrom', d.heardFrom in ['friend', 'social', 'search', 'store', 'other'])
           && d.marketing is bool
-          && optional(d, 'marketingAt', d.marketingAt is timestamp);
+          && optional(d, 'marketingAt', d.marketingAt is timestamp
+               && (d.marketingAt == request.time || unchanged(d, 'marketingAt')));
+      }
+      // Agreement and e-mail sign-up times are set by the server's clock (now), or kept
+      // as they were; nobody can pick an earlier or later date.
+      function unchanged(d, key) {
+        return resource != null && resource.data.get(key, null) == d.get(key, null);
       }
       allow get, delete: if signedIn() && me() == uid;
       allow list: if false;

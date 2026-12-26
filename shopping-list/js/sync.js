@@ -502,15 +502,12 @@ export function leaveList(listId) {
 // The owner takes someone out of the list (eliya, 2026-12-04: "an intruder is already
 // in"). Their access ends at once; the join code is replaced too, so the code they know
 // no longer lets them back in. Returns true on success.
+// Takes someone out of the list and, in the same step, replaces the join code, so there
+// is no moment in which they could come back with the old one.
 export async function removeMember(listId, uid) {
   if (!navigator.onLine) { showToast(t().renewNeedsNetwork); return false; }
-  try {
-    await FB().updateDoc(listRef(listId), { members: FB().arrayRemove(uid), [`memberNames.${uid}`]: FB().deleteField() });
-  } catch (err) {
-    reportWriteError(err);
-    return false;
-  }
-  return (await renewJoinCode(listId)) !== null;
+  const removal = { members: FB().arrayRemove(uid), [`memberNames.${uid}`]: FB().deleteField() };
+  return (await renewJoinCode(listId, removal)) !== null;
 }
 
 const SUBCOLLECTIONS = ['items', 'history', 'joins', 'templates'];
@@ -548,7 +545,8 @@ export async function deleteList(listId) {
 
 // Replaces the join code: the old one stops working, people already in the list stay.
 // Returns the new code (or null on failure).
-export async function renewJoinCode(listId) {
+// `alsoChange` is written together with the new code (taking someone out of the list).
+export async function renewJoinCode(listId, alsoChange = {}) {
   if (!navigator.onLine) { showToast(t().renewNeedsNetwork); return null; }
   const list = state.lists.find((l) => l.id === listId);
   try {
@@ -561,7 +559,7 @@ export async function renewJoinCode(listId) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const code = generateJoinCode();
       const batch = FB().writeBatch(FB().db);
-      batch.update(listRef(listId), { code });
+      batch.update(listRef(listId), { ...alsoChange, code });
       if (oldRef) batch.delete(oldRef);
       batch.set(FB().doc(FB().db, 'joinCodes', code), { listId, createdBy: state.user.uid, createdAt: FB().serverTimestamp() });
       try {
